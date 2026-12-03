@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Hardware, protocol, model, validation and storage logic. No UI, no WPF.
+    The WPF application compiles these sources directly into PandaPad.exe
+    (see src/PandaPad/PandaPad.csproj) so the release is a single file; this
+    project exists so the logic can be built and unit-tested on its own.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>PandaPad.Core</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PandaPad.Core.Tests" />
+  </ItemGroup>
+</Project>

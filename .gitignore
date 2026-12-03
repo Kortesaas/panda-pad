@@ -1,0 +1,33 @@
+# --- Build outputs -----------------------------------------------------------
+bin/
+obj/
+artifacts/
+dist/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.binlog
+
+# --- Reference material (kept locally, never committed) ---------------------
+# The original photographs live here for design work only. The production
+# assets derived from them are in assets/ and src/PandaPad/Assets/.
+reference/*
+!reference/README.md
+
+# --- Local data, temp files ---------------------------------------------------
+*.tmp
+*.log
+.cache/
+tools/assets/.venv/
+tools/assets/out/
+hardware-logs/
+*.pandaroute.bak
+
+# --- OS cruft ----------------------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
