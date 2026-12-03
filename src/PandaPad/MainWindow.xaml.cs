@@ -35,6 +35,7 @@ namespace PandaPad
         private readonly DispatcherTimer _toastTimer;
         private SettingsSheet? _sheet;
         private Popup? _routePopup;
+        private IntPtr _hwnd;
 
         public ICommand UndoCommand { get; }
         public ICommand RedoCommand { get; }
@@ -45,6 +46,9 @@ namespace PandaPad
             _recorder = new KeyRecorder(Dispatcher);
             _vm = new MainViewModel(settings, App.DataRoot, _device);
             _vm.Editor.AttachRecorder(_recorder);
+            // Recording uses raw input in capture mode (no global hook needed).
+            _recorder.Starting += () => { if (_hwnd != IntPtr.Zero) RawInput.Register(_hwnd, background: false, captureKeyboard: true); };
+            _recorder.Stopped += () => { if (_hwnd != IntPtr.Zero) RawInput.Register(_hwnd, background: false); };
             UndoCommand = new RelayCommand(_vm.Undo, () => _vm.CanUndo);
             RedoCommand = new RelayCommand(_vm.Redo, () => _vm.CanRedo);
 
@@ -86,7 +90,8 @@ namespace PandaPad
             source.AddHook(WndProc);
             WindowChromeHelper.ApplyDarkTitleBar(this, ThemeService.IsDark);
             // Foreground-only raw input: used to light up the hold you physically press.
-            RawInput.Register(source.Handle, background: false);
+            _hwnd = source.Handle;
+            RawInput.Register(_hwnd, background: false);
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
@@ -110,6 +115,7 @@ namespace PandaPad
                 case "media": _vm.SelectedInput = InputId.KnobRight; break;
                 case "routes": RouteButton_Click(this, new RoutedEventArgs()); break;
                 case "apply" when App.Simulate: _ = _vm.ApplyAsync(); break;
+                case "record": _vm.Editor.StartRecording(append: false); break;
             }
         }
 
@@ -135,6 +141,8 @@ namespace PandaPad
             else if (msg == RawInput.WM_INPUT)
             {
                 var ev = RawInput.Decode(lParam);
+                if (ev != null && _recorder.Feed(ev))
+                    return IntPtr.Zero;
                 if (ev != null && ev.FromPandaPad)
                     _vm.OnRawInput(ev);
             }

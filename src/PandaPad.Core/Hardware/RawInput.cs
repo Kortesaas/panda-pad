@@ -85,14 +85,32 @@ namespace PandaPad.Core.Hardware
         private static readonly ConcurrentDictionary<IntPtr, string> NameCache = new();
 
         /// <summary>Register for keyboard, mouse and consumer-control input. <paramref name="background"/> keeps receiving while unfocused.</summary>
-        public static bool Register(IntPtr hwnd, bool background)
+        public static bool Register(IntPtr hwnd, bool background, bool captureKeyboard = false)
         {
+            const int RIDEV_NOLEGACY = 0x00000030, RIDEV_NOHOTKEYS = 0x00000200;
             int flags = background ? RIDEV_INPUTSINK : 0;
+            // Capture mode: no legacy WM_KEYDOWN messages and no system/app hotkeys while focused,
+            // so a combination like Win+E can be recorded instead of being executed.
+            int keyboardFlags = captureKeyboard ? flags | RIDEV_NOLEGACY | RIDEV_NOHOTKEYS : flags;
             var devices = new[]
             {
-                new RAWINPUTDEVICE { UsagePage = 0x01, Usage = 0x06, Flags = flags, Target = hwnd }, // keyboard
+                new RAWINPUTDEVICE { UsagePage = 0x01, Usage = 0x06, Flags = keyboardFlags, Target = hwnd }, // keyboard
                 new RAWINPUTDEVICE { UsagePage = 0x01, Usage = 0x02, Flags = flags, Target = hwnd }, // mouse
                 new RAWINPUTDEVICE { UsagePage = 0x0C, Usage = 0x01, Flags = flags, Target = hwnd }, // consumer control
+            };
+            return RegisterRawInputDevices(devices, devices.Length, Marshal.SizeOf<RAWINPUTDEVICE>());
+        }
+
+        /// <summary>Remove the registrations again (e.g. while a low-level keyboard hook records keys:
+        /// with keyboard raw input registered in the same process, the hook receives no events).</summary>
+        public static bool Unregister()
+        {
+            const int RIDEV_REMOVE = 0x00000001;
+            var devices = new[]
+            {
+                new RAWINPUTDEVICE { UsagePage = 0x01, Usage = 0x06, Flags = RIDEV_REMOVE, Target = IntPtr.Zero },
+                new RAWINPUTDEVICE { UsagePage = 0x01, Usage = 0x02, Flags = RIDEV_REMOVE, Target = IntPtr.Zero },
+                new RAWINPUTDEVICE { UsagePage = 0x0C, Usage = 0x01, Flags = RIDEV_REMOVE, Target = IntPtr.Zero },
             };
             return RegisterRawInputDevices(devices, devices.Length, Marshal.SizeOf<RAWINPUTDEVICE>());
         }

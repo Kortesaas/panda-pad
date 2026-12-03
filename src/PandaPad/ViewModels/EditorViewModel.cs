@@ -202,6 +202,9 @@ namespace PandaPad.ViewModels
             _main.EditBinding(Input, Binding.WithAction(list.Count == 0 ? NoAction.Instance : new KeySequenceAction(list)));
         }
 
+        /// <summary>A completely new action: a custom label would describe the old one, so it is dropped.</summary>
+        private void ReplaceAction(InputAction action) => _main.EditBinding(Input, new Binding(action));
+
         public void RemoveStep(int index)
         {
             var list = CurrentSteps.ToList();
@@ -259,7 +262,7 @@ namespace PandaPad.ViewModels
             else
             {
                 StopRecording();
-                SetSteps(new[] { stroke });
+                ReplaceAction(new KeySequenceAction(stroke));
             }
             LiveChord = "";
         }
@@ -299,7 +302,7 @@ namespace PandaPad.ViewModels
             if (append && Binding.Action is KeySequenceAction && CanAddStep)
                 SetSteps(CurrentSteps.Concat(new[] { stroke }));
             else
-                SetSteps(new[] { stroke });
+                ReplaceAction(new KeySequenceAction(stroke));
         }
 
         // ------------------------------------------------------------ text
@@ -346,7 +349,7 @@ namespace PandaPad.ViewModels
                 chords.Add(chord.Value);
             }
             TextError = "";
-            _main.EditBinding(Input, Binding.WithAction(chords.Count == 0 ? NoAction.Instance : new KeySequenceAction(chords)));
+            ReplaceAction(chords.Count == 0 ? NoAction.Instance : new KeySequenceAction(chords));
         }
 
         // ------------------------------------------------------------ media
@@ -366,7 +369,7 @@ namespace PandaPad.ViewModels
             }
         }
 
-        public void PickMedia(ushort usage) => _main.EditBinding(Input, Binding.WithAction(new MediaAction(usage)));
+        public void PickMedia(ushort usage) => ReplaceAction(new MediaAction(usage));
 
         // ------------------------------------------------------------ mouse
         private void RefreshMouse()
@@ -377,7 +380,7 @@ namespace PandaPad.ViewModels
                 MouseItems.Add(new PickItem { Value = preset.Action, Name = preset.Name(_main.Language), IsCurrent = current != null && preset.Action.Equals(current) });
         }
 
-        public void PickMouse(MouseAction action) => _main.EditBinding(Input, Binding.WithAction(action));
+        public void PickMouse(MouseAction action) => ReplaceAction(action);
 
         // ------------------------------------------------------------ saved macros
         private void RefreshMacros()
