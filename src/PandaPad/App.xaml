@@ -1,0 +1,22 @@
+<Application x:Class="PandaPad.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:PandaPad.Infrastructure"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Dark.xaml" />
+                <ResourceDictionary Source="Themes/Icons.xaml" />
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <infra:BoolToVisibility x:Key="Vis" />
+            <infra:BoolToVisibility x:Key="VisNot" Invert="True" />
+            <infra:NullToVisibility x:Key="VisIfAny" />
+            <infra:NullToVisibility x:Key="VisIfNone" Invert="True" />
+            <infra:ColorToBrush x:Key="ColorBrush" />
+            <infra:IconKeyToGeometry x:Key="IconGeo" />
+            <infra:EqualsToBool x:Key="EqBool" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

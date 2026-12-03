@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    PandaPad.exe - WPF on .NET Framework 4.8, which ships with Windows 10 (1903+)
+    and Windows 11. The result is one self-contained, ~MB-sized executable with no
+    runtime to install, no DLLs beside it and no external assets: the Core sources
+    are compiled in directly and every image/font is an embedded WPF resource.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>PandaPad</RootNamespace>
+    <AssemblyName>PandaPad</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets\Brand\PandaPad.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>PandaPad</AssemblyTitle>
+    <Description>PandaPad – configuration for your climbing-hold macro keyboard</Description>
+    <GenerateBindingRedirectsOutputType>false</GenerateBindingRedirectsOutputType>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- Core logic compiled into the executable (single-file distribution). -->
+  <ItemGroup>
+    <Compile Include="..\PandaPad.Core\**\*.cs" Exclude="..\PandaPad.Core\obj\**;..\PandaPad.Core\bin\**" LinkBase="Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Brand\panda-emblem.png" />
+    <Resource Include="Assets\Brand\PandaPad.ico" />
+    <Resource Include="Assets\Keyboard\*.png" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,209 @@
+<Window x:Class="PandaPad.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:PandaPad.Localization"
+        xmlns:v="clr-namespace:PandaPad.Views"
+        xmlns:vm="clr-namespace:PandaPad.ViewModels"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="PandaPad" Width="1280" Height="800" MinWidth="1000" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource B.Bg}" Foreground="{DynamicResource B.Text}"
+        FontFamily="{StaticResource F.Body}" FontSize="{StaticResource T.Body}"
+        TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True"
+        Icon="pack://application:,,,/Assets/Brand/PandaPad.ico">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- an action-type pill in the editor -->
+        <Style x:Key="ModeSegment" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="34" />
+        </Style>
+        <DataTemplate x:Key="PickRow">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Path Grid.Column="1" Data="{StaticResource I.Check}" Style="{StaticResource Icon}" Stroke="{DynamicResource B.Ice}" Width="14" Height="14"
+                      Visibility="{Binding IsCurrent, Converter={StaticResource Vis}}" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ======================================================= title bar -->
+        <Grid Grid.Row="0" Background="{DynamicResource B.Bg}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                <Image Source="pack://application:,,,/Assets/Brand/panda-emblem.png" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock Text="PandaPad" FontFamily="{StaticResource F.Display}" FontWeight="SemiBold" FontSize="17" Margin="10,0,0,1" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- route selector -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="26,0,0,0" VerticalAlignment="Center">
+                <Border Width="1" Height="22" Background="{DynamicResource B.Border}" Margin="0,0,18,0" />
+                <Button x:Name="RouteButton" Style="{StaticResource Btn.Ghost}" Padding="8,0,6,0" Height="38" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="RouteButton_Click" ToolTip="{l:T Tip.Routes}" AutomationProperties.Name="{l:T Tip.Routes}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource I.Route}" Style="{StaticResource Icon}" Width="17" Height="17" Stroke="{DynamicResource B.Ice}" />
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{l:T Route.Eyebrow}" Style="{StaticResource Text.Eyebrow}" Margin="0,0,0,-1" />
+                            <TextBlock Text="{Binding RouteName}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource B.Text}" MaxWidth="240" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Path Data="{StaticResource I.ChevronDown}" Style="{StaticResource Icon}" Width="13" Height="13" Margin="10,10,0,0" VerticalAlignment="Top" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Btn.Icon}" Margin="10,0,0,0" Command="{Binding UndoCommand, RelativeSource={RelativeSource AncestorType=Window}}" IsEnabled="{Binding CanUndo}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:T Tip.Undo}" AutomationProperties.Name="{l:T Tip.Undo}">
+                    <Path Data="{StaticResource I.Undo}" Style="{StaticResource Icon}" />
+                </Button>
+                <Button Style="{StaticResource Btn.Icon}" Command="{Binding RedoCommand, RelativeSource={RelativeSource AncestorType=Window}}" IsEnabled="{Binding CanRedo}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:T Tip.Redo}" AutomationProperties.Name="{l:T Tip.Redo}">
+                    <Path Data="{StaticResource I.Redo}" Style="{StaticResource Icon}" />
+                </Button>
+            </StackPanel>
+
+            <!-- device status -->
+            <Button x:Name="DevicePill" Grid.Column="3" Style="{StaticResource Btn.Ghost}" Height="34" Padding="12,0" Margin="0,0,6,0" VerticalAlignment="Center"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="DevicePill_Click" ToolTip="{l:T Tip.Device}">
+                <StackPanel Orientation="Horizontal">
+                    <Grid Width="10" Height="10" VerticalAlignment="Center">
+                        <Ellipse x:Name="DeviceDotHalo" Fill="{DynamicResource B.Success}" Opacity="0.25" Width="10" Height="10" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="DeviceDotHaloScale" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="DeviceDot" Fill="{DynamicResource B.TextMuted}" Width="8" Height="8" />
+                    </Grid>
+                    <TextBlock Text="{Binding DeviceStatusText}" Margin="9,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource B.TextSecondary}" />
+                </StackPanel>
+            </Button>
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Style="{StaticResource Btn.Icon}" Margin="0,11,10,0" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Settings_Click"
+                        ToolTip="{l:T Tip.Settings}" AutomationProperties.Name="{l:T Tip.Settings}">
+                    <Path Data="{StaticResource I.Settings}" Style="{StaticResource Icon}" Width="18" Height="18" />
+                </Button>
+                <Button Style="{StaticResource Btn.Caption}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Minimize_Click" AutomationProperties.Name="Minimize">
+                    <Path Data="{StaticResource I.Minimize}" Style="{StaticResource Icon}" Width="12" Height="12" StrokeThickness="1.3" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+                <Button Style="{StaticResource Btn.Caption}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Maximize_Click" AutomationProperties.Name="Maximize">
+                    <Path x:Name="MaxIcon" Data="{StaticResource I.Maximize}" Style="{StaticResource Icon}" Width="12" Height="12" StrokeThickness="1.3" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+                <Button Style="{StaticResource Btn.CaptionClose}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Close_Click" AutomationProperties.Name="Close">
+                    <Path Data="{StaticResource I.Close}" Style="{StaticResource Icon}" Width="12" Height="12" StrokeThickness="1.3" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ======================================================= workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="392" />
+            </Grid.ColumnDefinitions>
+
+            <!-- stage -->
+            <Grid Background="{DynamicResource B.Stage}" ClipToBounds="True">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Center" Margin="0,18,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" GroupName="Stage" IsChecked="{Binding IsKeysStage, Mode=TwoWay}" Padding="14,0" AutomationProperties.Name="{l:T Stage.Keys}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource I.Keyboard}" Style="{StaticResource Icon}" Width="15" Height="15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="{l:T Stage.Keys}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="Stage" IsChecked="{Binding IsLightingStage, Mode=TwoWay}" Padding="14,0" AutomationProperties.Name="{l:T Stage.Lighting}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource I.Light}" Style="{StaticResource Icon}" Width="15" Height="15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="{l:T Stage.Lighting}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <v:KeyboardView x:Name="Keyboard" Grid.Row="1" Margin="34,10,34,22" />
+
+                <Border Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18,18,0,0" Padding="10,4" CornerRadius="6"
+                        Background="{DynamicResource B.WarningSoft}" Visibility="{Binding IsSimulated, Converter={StaticResource Vis}}">
+                    <TextBlock Text="{l:T Device.SimulatedBadge}" Foreground="{DynamicResource B.Warning}" FontWeight="SemiBold" FontSize="12" />
+                </Border>
+            </Grid>
+
+            <!-- editor panel -->
+            <Border Grid.Column="1" Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.BorderSubtle}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <ContentControl x:Name="EditorHost" Focusable="False" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ======================================================= sync bar -->
+        <Border Grid.Row="2" Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.BorderSubtle}" BorderThickness="0,1,0,0">
+            <Grid Margin="22,0,22,0" Height="70">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="SyncBadge" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource B.AccentSoft}" VerticalAlignment="Center">
+                    <Path x:Name="SyncIcon" Data="{StaticResource I.Plug}" Style="{StaticResource Icon}" Width="17" Height="17" Stroke="{DynamicResource B.AccentText}" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SyncTitle}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding SyncDetail}" Style="{StaticResource Text.Caption}" FontSize="12.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Grid Width="180" Margin="0,0,16,0" VerticalAlignment="Center" Visibility="{Binding IsApplying, Converter={StaticResource Vis}}">
+                        <TextBlock Text="{Binding ApplyStep}" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+                        <Border Height="4" CornerRadius="2" Background="{DynamicResource B.SurfacePressed}" VerticalAlignment="Bottom" Margin="0,0,0,-6">
+                            <Border x:Name="ProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="2" Background="{DynamicResource B.Ice}" />
+                        </Border>
+                    </Grid>
+                    <Button x:Name="ApplyButton" Style="{StaticResource Btn.Primary}" MinWidth="210" Height="42" Click="Apply_Click" IsEnabled="{Binding CanApply}"
+                            ToolTip="{l:T Tip.Apply}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource I.Upload}" Style="{StaticResource Icon}" Stroke="{DynamicResource B.OnAccent}" Width="16" Height="16" />
+                            <TextBlock Text="{l:T Apply.Button}" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ======================================================= overlays -->
+        <Grid x:Name="OverlayLayer" Grid.RowSpan="3" />
+
+        <!-- toast -->
+        <Border x:Name="ToastHost" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,392,18" Opacity="0" IsHitTestVisible="False"
+                Background="{DynamicResource B.SurfaceRaised}" BorderBrush="{DynamicResource B.Border}" BorderThickness="1" CornerRadius="10" Padding="16,10">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.35" />
+            </Border.Effect>
+            <TextBlock x:Name="ToastText" FontWeight="SemiBold" MaxWidth="520" TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+</Window>

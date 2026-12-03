@@ -11,6 +11,10 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
   <ItemGroup>
+    <!-- UI string tables are plain C#: test them without loading WPF. -->
+    <Compile Include="..\..\src\PandaPad\Localization\Strings.cs" Link="Linked\Strings.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PandaPad.Core\PandaPad.Core.csproj" />
   </ItemGroup>
 </Project>

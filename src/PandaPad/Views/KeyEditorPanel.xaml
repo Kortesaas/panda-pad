@@ -1,0 +1,274 @@
+<UserControl x:Class="PandaPad.Views.KeyEditorPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PandaPad.Localization"
+             xmlns:infra="clr-namespace:PandaPad.Infrastructure">
+    <UserControl.Resources>
+        <Style x:Key="ModeSegment" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <DataTemplate x:Key="PickRowGrouped">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="22" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Group}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                <Path Grid.Column="2" Data="{StaticResource I.Check}" Style="{StaticResource Icon}" Stroke="{DynamicResource B.Ice}" Width="14" Height="14" HorizontalAlignment="Right"
+                      Visibility="{Binding IsCurrent, Converter={StaticResource Vis}}" />
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Eyebrow}">
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- header -->
+        <Grid Margin="24,22,18,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="40" Height="40" VerticalAlignment="Top">
+                <Ellipse Fill="{Binding Editor.HoldColor, Converter={StaticResource ColorBrush}}" Visibility="{Binding Editor.IsKnob, Converter={StaticResource VisNot}}" />
+                <Ellipse Fill="#16171C" Stroke="{DynamicResource B.Border}" StrokeThickness="1.5" Visibility="{Binding Editor.IsKnob, Converter={StaticResource Vis}}" />
+                <Path Data="{Binding Editor.KnobGlyph, Converter={StaticResource IconGeo}}" Style="{StaticResource Icon}" Stroke="#F3F5FA" Width="18" Height="18"
+                      Visibility="{Binding Editor.IsKnob, Converter={StaticResource Vis}}" />
+            </Grid>
+            <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Editor.Title}" Style="{StaticResource Text.Title}" FontSize="18" />
+                <TextBlock Margin="0,3,0,0" Style="{StaticResource Text.Caption}" FontSize="12.5" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                    <Run Text="{Binding Editor.KindText, Mode=OneWay}" Foreground="{DynamicResource B.AccentText}" /><Run Text="  ·  " /><Run Text="{Binding Editor.Summary, Mode=OneWay}" />
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Style="{StaticResource Btn.Icon}" Click="Copy_Click" ToolTip="{l:T Tip.Copy}" AutomationProperties.Name="{l:T Tip.Copy}">
+                    <Path Data="{StaticResource I.Copy}" Style="{StaticResource Icon}" />
+                </Button>
+                <Button x:Name="PasteButton" Style="{StaticResource Btn.Icon}" Click="Paste_Click" ToolTip="{l:T Tip.Paste}" AutomationProperties.Name="{l:T Tip.Paste}">
+                    <Path Data="{StaticResource I.Paste}" Style="{StaticResource Icon}" />
+                </Button>
+                <Button Style="{StaticResource Btn.Icon}" Click="Clear_Click" ToolTip="{l:T Tip.Clear}" AutomationProperties.Name="{l:T Tip.Clear}" IsEnabled="{Binding Editor.IsAssigned}">
+                    <Path Data="{StaticResource I.Trash}" Style="{StaticResource Icon}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,0,22,16" Focusable="False">
+            <StackPanel>
+                <!-- knob presets -->
+                <StackPanel Visibility="{Binding Editor.IsKnob, Converter={StaticResource Vis}}" Margin="0,0,0,20">
+                    <TextBlock Text="{l:T Editor.KnobPresets}" Style="{StaticResource SectionLabel}" />
+                    <ItemsControl ItemsSource="{Binding Editor.KnobPresets}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="0,0,6,6" Padding="8,0" Height="36" Click="KnobPreset_Click" Tag="{Binding}" FontWeight="Normal">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{Binding Icon, Converter={StaticResource IconGeo}}" Style="{StaticResource Icon}" Width="14" Height="14" Stroke="{DynamicResource B.Ice}" />
+                                        <TextBlock Text="{Binding Name}" Margin="7,0,0,0" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- action type -->
+                <TextBlock Text="{l:T Editor.ActionType}" Style="{StaticResource SectionLabel}" />
+                <Border Style="{StaticResource SegmentHost}">
+                    <UniformGrid Columns="4">
+                        <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsKeysMode, Mode=TwoWay}" Content="{l:T Mode.Keys}" />
+                        <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsTextMode, Mode=TwoWay}" Content="{l:T Mode.Text}" />
+                        <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsMediaMode, Mode=TwoWay}" Content="{l:T Mode.Media}" />
+                        <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsMouseMode, Mode=TwoWay}" Content="{l:T Mode.Mouse}" />
+                    </UniformGrid>
+                </Border>
+
+                <!-- ===================== keys -->
+                <StackPanel Margin="0,20,0,0" Visibility="{Binding Editor.IsKeysMode, Converter={StaticResource Vis}}">
+                    <!-- recorder -->
+                    <Border x:Name="RecorderBox" CornerRadius="12" BorderThickness="1.5" Padding="16,14" Background="{DynamicResource B.Input}" BorderBrush="{DynamicResource B.BorderSubtle}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="LiveChordText" Text="{Binding Editor.LiveChord}" FontFamily="{StaticResource F.Display}" FontSize="17" FontWeight="SemiBold"
+                                               Visibility="{Binding Editor.IsRecording, Converter={StaticResource Vis}}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Editor.RecordHint}" Style="{StaticResource Text.Caption}" FontSize="12.5" />
+                                </StackPanel>
+                                <Button x:Name="RecordButton" Grid.Column="1" Style="{StaticResource Btn.Primary}" MinHeight="36" Padding="14,0" Click="Record_Click"
+                                        Visibility="{Binding Editor.IsRecording, Converter={StaticResource VisNot}}" ToolTip="{l:T Tip.Record}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="9" Height="9" Fill="#FF6170" VerticalAlignment="Center" />
+                                        <TextBlock Text="{l:T Editor.Record}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" MinHeight="36" Click="StopRecord_Click" Visibility="{Binding Editor.IsRecording, Converter={StaticResource Vis}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource I.Stop}" Style="{StaticResource Icon}" Width="12" Height="12" />
+                                        <TextBlock Text="{l:T Editor.Stop}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- steps -->
+                    <Grid Margin="0,18,0,8">
+                        <TextBlock Text="{l:T Editor.Sequence}" Style="{StaticResource Text.Eyebrow}" />
+                        <TextBlock Text="{Binding Editor.StepCountText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                    </Grid>
+                    <TextBlock Text="{l:T Editor.NoSteps}" Style="{StaticResource Text.Body}" FontStyle="Italic" Foreground="{DynamicResource B.TextMuted}"
+                               Visibility="{Binding Editor.HasSteps, Converter={StaticResource VisNot}}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Editor.Steps}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource B.Input}" CornerRadius="9" Margin="0,0,0,6" Padding="12,0,4,0" Height="40">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="26" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Number}" Foreground="{DynamicResource B.TextMuted}" FontFamily="{StaticResource F.Display}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                            <Button Style="{StaticResource Btn.Icon}" Width="30" Height="30" Click="StepUp_Click" Tag="{Binding Index}" ToolTip="{l:T Tip.MoveUp}"
+                                                    IsEnabled="{Binding IsFirst, Converter={x:Static infra:Neg.Instance}}">
+                                                <Path Data="{StaticResource I.Up}" Style="{StaticResource Icon}" Width="13" Height="13" />
+                                            </Button>
+                                            <Button Style="{StaticResource Btn.Icon}" Width="30" Height="30" Click="StepDown_Click" Tag="{Binding Index}" ToolTip="{l:T Tip.MoveDown}"
+                                                    IsEnabled="{Binding IsLast, Converter={x:Static infra:Neg.Instance}}">
+                                                <Path Data="{StaticResource I.Down}" Style="{StaticResource Icon}" Width="13" Height="13" />
+                                            </Button>
+                                            <Button Style="{StaticResource Btn.Icon}" Width="30" Height="30" Click="StepRemove_Click" Tag="{Binding Index}" ToolTip="{l:T Tip.RemoveStep}">
+                                                <Path Data="{StaticResource I.Close}" Style="{StaticResource Icon}" Width="12" Height="12" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel Margin="0,2,0,0">
+                        <Button Style="{StaticResource Btn.Ghost}" Padding="10,0" Click="AddStep_Click" IsEnabled="{Binding Editor.CanAddStep}" Margin="-10,0,4,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource I.Plus}" Style="{StaticResource Icon}" Width="14" Height="14" Stroke="{DynamicResource B.AccentText}" />
+                                <TextBlock Text="{l:T Editor.RecordNextStep}" Margin="7,0,0,0" Foreground="{DynamicResource B.AccentText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="MacroMenuButton" Style="{StaticResource Btn.Ghost}" Padding="10,0" Click="Macros_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource I.Bookmark}" Style="{StaticResource Icon}" Width="14" Height="14" />
+                                <TextBlock Text="{l:T Editor.SavedMacros}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                <Path Data="{StaticResource I.ChevronDown}" Style="{StaticResource Icon}" Width="11" Height="11" Margin="6,1,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+
+                    <!-- manual key picker -->
+                    <Expander x:Name="PickerExpander" Margin="0,18,0,0" Foreground="{DynamicResource B.Text}">
+                        <Expander.Template>
+                            <ControlTemplate TargetType="Expander">
+                                <StackPanel>
+                                    <ToggleButton IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Style="{StaticResource Btn.Ghost}" HorizontalContentAlignment="Left" Padding="0" Margin="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource I.ChevronRight}" Style="{StaticResource Icon}" Width="12" Height="12" RenderTransformOrigin="0.5,0.5">
+                                                <Path.RenderTransform>
+                                                    <RotateTransform Angle="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static infra:ExpandAngle.Instance}}" />
+                                                </Path.RenderTransform>
+                                            </Path>
+                                            <TextBlock Text="{l:T Editor.PickManually}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                    <ContentPresenter x:Name="content" Visibility="Collapsed" Margin="0,10,0,0" />
+                                </StackPanel>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsExpanded" Value="True">
+                                        <Setter TargetName="content" Property="Visibility" Value="Visible" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Expander.Template>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Editor.HoldModifiers}" Style="{StaticResource Text.Caption}" Margin="0,0,0,6" />
+                            <WrapPanel>
+                                <ToggleButton x:Name="ModCtrl" Style="{StaticResource Chip}" Content="{l:T Mod.Ctrl}" Checked="Mod_Changed" Unchecked="Mod_Changed" />
+                                <ToggleButton x:Name="ModShift" Style="{StaticResource Chip}" Content="{l:T Mod.Shift}" Checked="Mod_Changed" Unchecked="Mod_Changed" />
+                                <ToggleButton x:Name="ModAlt" Style="{StaticResource Chip}" Content="Alt" Checked="Mod_Changed" Unchecked="Mod_Changed" />
+                                <ToggleButton x:Name="ModAltGr" Style="{StaticResource Chip}" Content="Alt Gr" Checked="Mod_Changed" Unchecked="Mod_Changed" />
+                                <ToggleButton x:Name="ModWin" Style="{StaticResource Chip}" Content="Win" Checked="Mod_Changed" Unchecked="Mod_Changed" />
+                            </WrapPanel>
+                            <TextBox Margin="0,4,0,8" Tag="{l:T Editor.SearchKeys}" Text="{Binding Editor.KeySearch, UpdateSourceTrigger=PropertyChanged}" />
+                            <ListBox x:Name="KeyList" Style="{StaticResource PickList}" ItemsSource="{Binding Editor.KeyItems}" MaxHeight="260" ItemTemplate="{StaticResource PickRowGrouped}"
+                                     MouseDoubleClick="KeyList_DoubleClick" KeyDown="KeyList_KeyDown" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="{l:T Editor.SetKey}" Click="SetKey_Click" Margin="0,0,8,0" />
+                                <Button Content="{l:T Editor.AddKeyStep}" Click="AddKey_Click" IsEnabled="{Binding Editor.CanAddStep}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+
+                <!-- ===================== text -->
+                <StackPanel Margin="0,20,0,0" Visibility="{Binding Editor.IsTextMode, Converter={StaticResource Vis}}">
+                    <TextBlock Text="{l:T Editor.TypeText}" Style="{StaticResource SectionLabel}" />
+                    <TextBox x:Name="TextEntry" Text="{Binding Editor.TextValue, UpdateSourceTrigger=PropertyChanged, Delay=350}" MaxLength="5" FontSize="18" FontFamily="{StaticResource F.Display}" Tag="{l:T Editor.TypeTextHint}" MinHeight="46" />
+                    <TextBlock Text="{Binding Editor.TextError}" Foreground="{DynamicResource B.Danger}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding Editor.HasTextError, Converter={StaticResource Vis}}" />
+                    <TextBlock Text="{Binding Editor.TextLayoutNote}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <!-- ===================== media -->
+                <StackPanel Margin="0,20,0,0" Visibility="{Binding Editor.IsMediaMode, Converter={StaticResource Vis}}">
+                    <TextBox Tag="{l:T Editor.SearchMedia}" Text="{Binding Editor.MediaSearch, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+                    <ListBox x:Name="MediaList" Style="{StaticResource PickList}" ItemsSource="{Binding Editor.MediaItems}" ItemTemplate="{StaticResource PickRowGrouped}"
+                             SelectionChanged="MediaList_SelectionChanged" />
+                </StackPanel>
+
+                <!-- ===================== mouse -->
+                <StackPanel Margin="0,20,0,0" Visibility="{Binding Editor.IsMouseMode, Converter={StaticResource Vis}}">
+                    <ListBox x:Name="MouseList" Style="{StaticResource PickList}" ItemsSource="{Binding Editor.MouseItems}" ItemTemplate="{StaticResource PickRowGrouped}"
+                             SelectionChanged="MouseList_SelectionChanged" />
+                </StackPanel>
+
+                <!-- ===================== label -->
+                <TextBlock Text="{l:T Editor.Label}" Style="{StaticResource SectionLabel}" Margin="0,26,0,8" />
+                <TextBox Text="{Binding Editor.LabelText, UpdateSourceTrigger=LostFocus}" MaxLength="24" Tag="{l:T Editor.LabelHint}" KeyDown="LabelBox_KeyDown" />
+
+                <!-- issues -->
+                <ItemsControl ItemsSource="{Binding Editor.IssueTexts}" Margin="0,14,0,0" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource B.DangerSoft}" CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource I.Warning}" Style="{StaticResource Icon}" Stroke="{DynamicResource B.Danger}" Width="15" Height="15" VerticalAlignment="Top" Margin="0,1,0,0" />
+                                    <TextBlock Text="{Binding}" Margin="9,0,0,0" TextWrapping="Wrap" MaxWidth="290" Foreground="{DynamicResource B.Text}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+</UserControl>
