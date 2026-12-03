@@ -170,6 +170,7 @@ namespace PandaPad.Views
                 Width = r * 2, Height = r * 2,
                 Fill = new RadialGradientBrush(light, deep) { GradientOrigin = new Point(0.3, 0.28), Center = new Point(0.4, 0.38), RadiusX = 0.75, RadiusY = 0.75 },
                 Stroke = new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)), StrokeThickness = 1,
+                IsHitTestVisible = false,
             };
             Place(c, head, p.X - r, p.Y - r);
             var cross = new Path
@@ -309,32 +310,48 @@ namespace PandaPad.Views
             _knobHover = new Ellipse { Width = R * 2 + 14, Height = R * 2 + 14, Stroke = new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), StrokeThickness = 5, Opacity = 0, IsHitTestVisible = false };
             Place(_stage, _knobHover, c.X - R - 7, c.Y - R - 7);
 
+            // The knob carries a round, metallic-blue hold with a smiley face: two eye dimples,
+            // the bolt as nose and a smile groove (traced from the photo of the real hold).
+            var blue = MainViewModel.HoldColors[InputId.KnobPress];
+            _stage.Children.Add(Place(new Ellipse { Width = R * 2, Height = R * 2, Fill = new SolidColorBrush(Color.FromRgb(0x0E, 0x0F, 0x13)), IsHitTestVisible = false }, c.X - R, c.Y - R));
+            double hr = R - 5;
+            var holdGeo = new EllipseGeometry(new Point(c.X, c.Y + 1), hr, hr - 2);
+            holdGeo.Freeze();
             _knobFace = new Ellipse
             {
-                Width = R * 2, Height = R * 2, Cursor = Cursors.Hand,
-                Fill = new RadialGradientBrush(Color.FromRgb(0x30, 0x33, 0x3B), Color.FromRgb(0x0E, 0x0F, 0x13)) { GradientOrigin = new Point(0.5, 0.5), RadiusX = 0.55, RadiusY = 0.55 },
-                Stroke = new SolidColorBrush(Color.FromRgb(0x05, 0x05, 0x07)), StrokeThickness = 3,
+                Width = hr * 2, Height = hr * 2 - 4, Cursor = Cursors.Hand,
+                Fill = new LinearGradientBrush(new GradientStopCollection
+                {
+                    new GradientStop(Mix(blue, Colors.White, 0.30), 0),
+                    new GradientStop(blue, 0.45),
+                    new GradientStop(Mix(blue, Colors.Black, 0.40), 1),
+                }, new Point(0.15, 0), new Point(0.85, 1)),
             };
-            Place(_stage, _knobFace, c.X - R, c.Y - R);
-
-            // brushed concentric rings
-            var rings = new GeometryGroup();
-            for (double rr = 14; rr < R - 12; rr += 7.5)
-                rings.Children.Add(new EllipseGeometry(c, rr, rr));
-            _stage.Children.Add(new Path { Data = rings, Stroke = new SolidColorBrush(Color.FromArgb(14, 255, 255, 255)), StrokeThickness = 1.2, IsHitTestVisible = false });
-
-            // conic light streaks (anodised aluminium look)
-            foreach (double a in new[] { -50.0, 130.0 })
-                _stage.Children.Add(Wedge(c, R - 10, a, 46, Color.FromArgb(34, 255, 255, 255)));
-
-            // polished chamfer
-            _stage.Children.Add(Place(new Ellipse
+            Place(_stage, _knobFace, c.X - hr, c.Y - hr + 3);
+            _stage.Children.Add(new Path { Data = holdGeo, Stroke = new SolidColorBrush(Mix(blue, Colors.Black, 0.5)), StrokeThickness = 12, Opacity = 0.5, Clip = holdGeo, IsHitTestVisible = false, Effect = new BlurEffect { Radius = 7 } });
+            _stage.Children.Add(new Path
             {
-                Width = R * 2 - 12, Height = R * 2 - 12, IsHitTestVisible = false, StrokeThickness = 4,
-                Stroke = new LinearGradientBrush(Color.FromArgb(150, 255, 255, 255), Color.FromArgb(20, 255, 255, 255), 45),
-            }, c.X - R + 6, c.Y - R + 6));
-            // indicator
-            _stage.Children.Add(Place(new Rectangle { Width = 5, Height = 22, RadiusX = 2.5, RadiusY = 2.5, Fill = new SolidColorBrush(Color.FromRgb(0xF3, 0xF5, 0xFA)), IsHitTestVisible = false }, c.X - 2.5, c.Y - R + 14));
+                Data = holdGeo, Clip = holdGeo, IsHitTestVisible = false,
+                Fill = new RadialGradientBrush(Color.FromArgb(110, 255, 255, 255), Color.FromArgb(0, 255, 255, 255)) { Center = new Point(0.36, 0.24), GradientOrigin = new Point(0.34, 0.2), RadiusX = 0.5, RadiusY = 0.42 },
+            });
+            _stage.Children.Add(new Path { Data = holdGeo, Stroke = new SolidColorBrush(Color.FromArgb(80, 255, 255, 255)), StrokeThickness = 2, RenderTransform = new TranslateTransform(1.5, 2), Clip = holdGeo, IsHitTestVisible = false });
+
+            // eyes
+            foreach (double side in new[] { -1.0, 1.0 })
+                DrawRecess(_stage, new ArtEllipse(c.X + side * 0.40 * R, c.Y - 0.04 * R, 0.13 * R, 0.16 * R, side * -8), blue, deep: true);
+
+            // smile groove with a light lower edge
+            var smile = new PathGeometry(new[]
+            {
+                new PathFigure(new Point(c.X - 0.46 * R, c.Y + 0.30 * R),
+                    new PathSegment[] { new QuadraticBezierSegment(new Point(c.X, c.Y + 0.66 * R), new Point(c.X + 0.46 * R, c.Y + 0.30 * R), true) }, false),
+            });
+            smile.Freeze();
+            _stage.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Color.FromArgb(110, 255, 255, 255)), StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = new TranslateTransform(0, 6), IsHitTestVisible = false });
+            _stage.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Mix(blue, Colors.Black, 0.62)), StrokeThickness = 10, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+
+            // bolt as the nose
+            DrawScrew(_stage, new Point(c.X, c.Y + 0.02 * R), 19, brass: false);
 
             _knobFace.MouseEnter += (_, _) => Fade(_knobHover, 1, 120);
             _knobFace.MouseLeave += (_, _) => Fade(_knobHover, 0, 160);
@@ -344,23 +361,6 @@ namespace PandaPad.Views
             _arcRight = DirectionArc(c, R, left: false);
             _stage.Children.Add(_arcLeft);
             _stage.Children.Add(_arcRight);
-        }
-
-        private static Path Wedge(Point c, double r, double angleDeg, double spanDeg, Color color)
-        {
-            double a0 = (angleDeg - spanDeg / 2) * Math.PI / 180, a1 = (angleDeg + spanDeg / 2) * Math.PI / 180;
-            var fig = new PathFigure { StartPoint = c, IsClosed = true };
-            fig.Segments.Add(new LineSegment(new Point(c.X + r * Math.Cos(a0), c.Y + r * Math.Sin(a0)), false));
-            fig.Segments.Add(new ArcSegment(new Point(c.X + r * Math.Cos(a1), c.Y + r * Math.Sin(a1)), new Size(r, r), 0, false, SweepDirection.Clockwise, false));
-            return new Path
-            {
-                Data = new PathGeometry(new[] { fig }),
-                Fill = new RadialGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 0), new GradientStop(color, 0.55), new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 1) })
-                {
-                    MappingMode = BrushMappingMode.Absolute, Center = c, GradientOrigin = c, RadiusX = r, RadiusY = r,
-                },
-                IsHitTestVisible = false,
-            };
         }
 
         /// <summary>Ring segment with an arrow head above the knob: left = rotate counter-clockwise, right = clockwise.</summary>

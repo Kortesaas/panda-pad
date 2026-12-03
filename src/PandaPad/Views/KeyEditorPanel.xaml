@@ -42,7 +42,7 @@
             </Grid.ColumnDefinitions>
             <Grid Width="40" Height="40" VerticalAlignment="Top">
                 <Ellipse Fill="{Binding Editor.HoldColor, Converter={StaticResource ColorBrush}}" Visibility="{Binding Editor.IsKnob, Converter={StaticResource VisNot}}" />
-                <Ellipse Fill="#16171C" Stroke="{DynamicResource B.Border}" StrokeThickness="1.5" Visibility="{Binding Editor.IsKnob, Converter={StaticResource Vis}}" />
+                <Ellipse Fill="{Binding Editor.HoldColor, Converter={StaticResource ColorBrush}}" Visibility="{Binding Editor.IsKnob, Converter={StaticResource Vis}}" />
                 <Path Data="{Binding Editor.KnobGlyph, Converter={StaticResource IconGeo}}" Style="{StaticResource Icon}" Stroke="#F3F5FA" Width="18" Height="18"
                       Visibility="{Binding Editor.IsKnob, Converter={StaticResource Vis}}" />
             </Grid>

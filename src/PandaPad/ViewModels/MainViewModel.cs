@@ -69,9 +69,9 @@ namespace PandaPad.ViewModels
             [InputId.Key4] = Color.FromRgb(0x26, 0x5C, 0xD6),
             [InputId.Key5] = Color.FromRgb(0xE4, 0x30, 0x2A),
             [InputId.Key6] = Color.FromRgb(0xB2, 0x42, 0xC8),
-            [InputId.KnobLeft] = Color.FromRgb(0x9A, 0xA3, 0xB8),
-            [InputId.KnobPress] = Color.FromRgb(0x9A, 0xA3, 0xB8),
-            [InputId.KnobRight] = Color.FromRgb(0x9A, 0xA3, 0xB8),
+            [InputId.KnobLeft] = Color.FromRgb(0x1F, 0x82, 0xBD),
+            [InputId.KnobPress] = Color.FromRgb(0x1F, 0x82, 0xBD),
+            [InputId.KnobRight] = Color.FromRgb(0x1F, 0x82, 0xBD),
         };
 
         public MainViewModel(AppSettings settings, string root, DeviceService device)
