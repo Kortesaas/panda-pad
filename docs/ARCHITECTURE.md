@@ -62,12 +62,13 @@ Only **Apply** writes.
 
 1. Validate (errors block the transfer).
 2. Mark the transfer as pending in `settings.json`.
-3. Rewrite all 9 inputs (unassigned inputs are explicitly cleared).
+3. Ping + 60 ms settle, then rewrite all 9 inputs (unassigned inputs are explicitly cleared),
+   twice, 10 ms apart. The second pass is defensive and touches working memory only.
 4. One key-map commit (`AA AA`). Optionally the lighting save (`A1 01`, `B0 18 m`, `AA A1`),
    only when the lighting changed, to limit flash writes.
 5. Record the snapshot and clear the pending flag.
 
-A failure stops immediately. Nothing reaches flash before step 4, so re-plugging
+Every transfer is logged to `last-transfer.log` in the data folder. A failure stops immediately. Nothing reaches flash before step 4, so re-plugging
 restores the previous configuration. A pending flag found at start-up is reported.
 
 ## Keyboard layouts

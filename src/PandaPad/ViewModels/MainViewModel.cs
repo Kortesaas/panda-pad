@@ -463,7 +463,7 @@ namespace PandaPad.ViewModels
             var profile = _current;
             var previous = Settings.Device;
             bool includeLighting = _lightingPreviewed || previous?.Snapshot == null || previous.PendingTransferUtc != null || previous.Snapshot.Lighting != profile.Lighting;
-            var packets = PacketBuilder.ForProfile(profile, includeLighting);
+            var packets = PacketBuilder.ForProfile(profile, includeLighting, commit: true, keyMapPasses: 2);
 
             // Remember that a transfer started; if the app dies midway we can tell the user next time.
             Settings.Device = new DeviceRecord
@@ -498,6 +498,7 @@ namespace PandaPad.ViewModels
 
             var result = await Device.TransferAsync(packets, progress);
             IsApplying = false;
+            WriteTransferLog(profile, result);
 
             if (result.Success)
             {
@@ -522,6 +523,25 @@ namespace PandaPad.ViewModels
             string reason = result.Error is HidException hid && hid.IsDisconnect ? Loc.T("Apply.Disconnected") : result.Error?.Message ?? "";
             Toast?.Invoke(this, Loc.F("Toast.ApplyFailed", reason));
             return false;
+        }
+
+        /// <summary>Keep a plain-text record of the last transfer for troubleshooting (data folder, overwritten each time).</summary>
+        private void WriteTransferLog(Profile profile, TransferResult result)
+        {
+            try
+            {
+                var lines = new List<string>
+                {
+                    $"PandaPad transfer {DateTime.Now:yyyy-MM-dd HH:mm:ss}",
+                    $"route: {profile.Name} ({profile.Id})",
+                    $"result: {(result.Success ? "success" : "FAILED " + result.Error?.Message)}, {result.PacketsSent}/{result.PacketsTotal} packets, commit={result.CommitSent}",
+                    $"device: {Device.Interface?.DevicePath ?? (Device.IsSimulated ? "simulated" : "-")}",
+                    "",
+                };
+                lines.AddRange(result.Log);
+                System.IO.File.WriteAllLines(System.IO.Path.Combine(_root, "last-transfer.log"), lines);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { }
         }
 
         /// <summary>Try a lighting mode on the keyboard without saving it (reverts when re-plugged).</summary>

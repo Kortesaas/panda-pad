@@ -136,11 +136,18 @@ namespace PandaPad.Core.Protocol
         /// Lighting is saved separately (A1 01, B0 18 mode, AA A1): verified on
         /// hardware that AA AA alone does not persist the lighting mode.
         /// </summary>
-        public static IReadOnlyList<Packet> ForProfile(Profile profile, bool includeLighting = true, bool commit = true)
+        /// <param name="keyMapPasses">
+        /// How many times the key map is sent before the commit. Writes before the commit only touch
+        /// the keyboard's working memory, so a second identical pass costs no flash wear; it is a
+        /// defensive measure against a lost packet on a busy USB bus (the device cannot be read back
+        /// to verify, so redundancy is the only safeguard available).
+        /// </param>
+        public static IReadOnlyList<Packet> ForProfile(Profile profile, bool includeLighting = true, bool commit = true, int keyMapPasses = 1)
         {
             var packets = new List<Packet>();
-            foreach (var input in Inputs.All)
-                packets.AddRange(ForInput(input, profile[input].Action));
+            for (int pass = 0; pass < Math.Max(1, keyMapPasses); pass++)
+                foreach (var input in Inputs.All)
+                    packets.AddRange(ForInput(input, profile[input].Action));
             if (commit)
                 packets.Add(Commit());
             if (includeLighting)

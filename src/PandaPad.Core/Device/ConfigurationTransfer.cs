@@ -34,7 +34,10 @@ namespace PandaPad.Core.Device
     public static class ConfigurationTransfer
     {
         /// <summary>Delay between packets. The firmware handles bursts, but a short gap keeps it relaxed.</summary>
-        public static int PacketGapMs { get; set; } = 4;
+        public static int PacketGapMs { get; set; } = 10;
+
+        /// <summary>Pause after the initial wake-up ping before real data is sent.</summary>
+        public static int WakeSettleMs { get; set; } = 60;
 
         /// <summary>Grace period after the flash commit before anything else is sent.</summary>
         public static int CommitSettleMs { get; set; } = 150;
@@ -44,6 +47,19 @@ namespace PandaPad.Core.Device
             var log = new List<string>();
             int sent = 0;
             bool commitSent = false;
+
+            // Wake-up: a harmless ping (no key number) and a short pause before the real data.
+            try
+            {
+                device.Send(PacketBuilder.Ping());
+                log.Add("sent    " + PacketBuilder.Ping());
+                Thread.Sleep(WakeSettleMs);
+            }
+            catch (Exception ex)
+            {
+                log.Add("FAILED  ping → " + ex.Message);
+                return new TransferResult { Success = false, PacketsTotal = packets.Count, Error = ex, Log = log };
+            }
             foreach (var packet in packets)
             {
                 if (cancel.IsCancellationRequested && !packet.IsCommit)

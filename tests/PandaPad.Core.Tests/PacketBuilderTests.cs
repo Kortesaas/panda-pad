@@ -72,6 +72,21 @@ namespace PandaPad.Core.Tests
         }
 
         [Fact]
+        public void Redundant_pass_repeats_the_key_map_before_a_single_commit()
+        {
+            var profile = Profile.CreateBlank("t").With(InputId.Key1, new Binding(KeySequenceAction.Single(Modifiers.None, 0x04)));
+            var once = PacketBuilder.ForProfile(profile, includeLighting: false, keyMapPasses: 1);
+            var twice = PacketBuilder.ForProfile(profile, includeLighting: false, keyMapPasses: 2);
+            Assert.Equal(once.Count * 2 - 1, twice.Count);
+            Assert.Single(twice, p => p.IsCommit);
+            Assert.True(twice.Last().IsCommit);
+            var sim = new SimulatedPandaPadDevice();
+            Assert.True(ConfigurationTransfer.Run(sim, twice).Success);
+            Assert.Equal(profile[InputId.Key1].Action, sim.Committed[InputId.Key1]);
+            Assert.Equal(NoAction.Instance, sim.Committed[InputId.Key2]);
+        }
+
+        [Fact]
         public void Without_commit_nothing_persistent_is_sent()
         {
             var packets = PacketBuilder.ForProfile(Profile.CreateBlank("t"), includeLighting: true, commit: false);

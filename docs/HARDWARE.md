@@ -161,3 +161,12 @@ input once.
 | Hardware layers | ✘ not supported (single store) |
 | Configuration readback | ✘ not supported |
 | Per-key colour / colour selection | ✘ not available |
+| End-to-end via packaged `PandaPad.exe` (record → apply → press) | ✔ all 9 inputs matched the transfer log |
+
+### Transfer hardening
+
+The app's transfer starts with a ping and a 60 ms pause, paces packets 10 ms apart and
+sends the key map twice before the single `AA AA` commit. Writes before the commit only
+change working memory, so the extra pass costs no flash wear. It is purely defensive
+(the keyboard cannot be read back to verify a transfer). Each transfer is logged to
+`%APPDATA%\PandaPad\last-transfer.log`.

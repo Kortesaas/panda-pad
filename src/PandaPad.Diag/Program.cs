@@ -44,6 +44,32 @@ namespace PandaPad.Diag
                         Console.WriteLine($"sent B0 18 {mode:X2} (not saved)");
                         return 0;
                     }
+                    case "idle-test":
+                    {
+                        // Reproduces the app's conditions: open + ping, stay idle while polling the
+                        // device like the app does, then write the 'identify' map WITHOUT commit (volatile).
+                        if (!yes) { Console.WriteLine("Refusing without --yes (volatile key map write)."); return 3; }
+                        int seconds = int.Parse(args[1]);
+                        bool poll = args.Contains("--poll");
+                        bool wake = args.Contains("--wake");
+                        var info = HidPandaPadDevice.FindConfigurationInterface(out _) ?? throw new InvalidOperationException("PandaPad not found.");
+                        using var device = HidPandaPadDevice.Open(info);
+                        var end = DateTime.Now.AddSeconds(seconds);
+                        while (DateTime.Now < end)
+                        {
+                            if (poll) HidPandaPadDevice.FindConfigurationInterface(out _);
+                            Thread.Sleep(poll ? 3000 : 500);
+                        }
+                        var packets = PacketBuilder.ForProfile(Scenarios["identify"], includeLighting: false, commit: false).ToList();
+                        if (wake)
+                        {
+                            device.Send(PacketBuilder.Ping());
+                            Thread.Sleep(50);
+                        }
+                        var r = ConfigurationTransfer.Run(device, packets);
+                        Console.WriteLine($"idle {seconds}s poll={poll} wake={wake}: {r.PacketsSent}/{r.PacketsTotal} sent, success={r.Success} (not committed)");
+                        return r.Success ? 0 : 1;
+                    }
                     case "dry-run": return Write(args.ElementAtOrDefault(1), dryRun: true, commit: !noCommit);
                     case "write":
                         if (!yes)

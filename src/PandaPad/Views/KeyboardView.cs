@@ -263,7 +263,7 @@ namespace PandaPad.Views
                 DrawRecess(root, p, color, deep: true);
             foreach (var d in art.Dimples)
                 DrawRecess(root, d, color, deep: false);
-            DrawScrew(root, art.Bolt, 12.5, brass: false);
+            DrawScrew(root, art.Bolt, 19, brass: false);
 
             var fx = new Canvas { IsHitTestVisible = false };
             root.Children.Add(fx);
