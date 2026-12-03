@@ -195,7 +195,8 @@
         </Border>
 
         <!-- ======================================================= overlays -->
-        <Grid x:Name="OverlayLayer" Grid.RowSpan="3" />
+        <!-- Overlays reach into the title-bar strip: make their controls clickable there (inherited). -->
+        <Grid x:Name="OverlayLayer" Grid.RowSpan="3" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
 
         <!-- toast -->
         <Border x:Name="ToastHost" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,392,18" Opacity="0" IsHitTestVisible="False"

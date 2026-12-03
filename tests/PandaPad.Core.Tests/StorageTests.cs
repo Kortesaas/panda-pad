@@ -116,6 +116,7 @@ namespace PandaPad.Core.Tests
             File.WriteAllText(AppSettings.PathIn(_dir), "{{{");
             var s = AppSettings.Load(_dir);
             Assert.Equal(ThemePreference.Dark, s.Theme);
+            Assert.Equal(LanguagePreference.German, s.Language);
             Assert.True(File.Exists(AppSettings.PathIn(_dir) + ".broken"));
         }
 

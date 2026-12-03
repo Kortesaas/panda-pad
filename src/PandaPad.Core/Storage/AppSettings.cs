@@ -42,7 +42,7 @@ namespace PandaPad.Core.Storage
     public sealed class AppSettings
     {
         public ThemePreference Theme { get; set; } = ThemePreference.Dark;
-        public LanguagePreference Language { get; set; } = LanguagePreference.System;
+        public LanguagePreference Language { get; set; } = LanguagePreference.German;
         public LayoutPreference Layout { get; set; } = LayoutPreference.System;
         public Guid? ActiveRouteId { get; set; }
         public bool WelcomeSeen { get; set; }
@@ -114,7 +114,7 @@ namespace PandaPad.Core.Storage
             var s = new AppSettings
             {
                 Theme = Enum.TryParse<ThemePreference>(o.GetString("theme"), true, out var t) ? t : ThemePreference.Dark,
-                Language = Enum.TryParse<LanguagePreference>(o.GetString("language"), true, out var l) ? l : LanguagePreference.System,
+                Language = Enum.TryParse<LanguagePreference>(o.GetString("language"), true, out var l) ? l : LanguagePreference.German,
                 Layout = Enum.TryParse<LayoutPreference>(o.GetString("layout"), true, out var k) ? k : LayoutPreference.System,
                 ActiveRouteId = Guid.TryParse(o.GetString("activeRoute"), out var a) ? a : null,
                 WelcomeSeen = o.GetBool("welcomeSeen") ?? false,

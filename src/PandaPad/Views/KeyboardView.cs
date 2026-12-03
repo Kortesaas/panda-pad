@@ -360,21 +360,23 @@ namespace PandaPad.Views
 
             // eyes
             foreach (double side in new[] { -1.0, 1.0 })
-                DrawRecess(features, new ArtEllipse(c.X + side * 0.40 * R, c.Y - 0.04 * R, 0.13 * R, 0.16 * R, side * -8), blue, deep: true);
+                DrawRecess(features, new ArtEllipse(c.X + side * 0.56 * R, c.Y - 0.02 * R, 0.12 * R, 0.15 * R, side * -6), blue, deep: true);
 
-            // smile: a carved curve with small smirk marks crossing both corners
-            Point L = new(c.X - 0.44 * R, c.Y + 0.30 * R), Rt = new(c.X + 0.44 * R, c.Y + 0.30 * R);
-            var smileFig = new PathFigure(L, new PathSegment[] { new QuadraticBezierSegment(new Point(c.X, c.Y + 0.64 * R), Rt, true) }, false);
+            // smile: wide, shallow and low, ends hooking gently upward (as on the real hold)
+            Point P(double x, double y) => new(c.X + x * R, c.Y + y * R);
             var smile = new PathGeometry(new[]
             {
-                smileFig,
-                new PathFigure(new Point(L.X - 0.05 * R, L.Y - 0.10 * R), new PathSegment[] { new QuadraticBezierSegment(new Point(L.X - 0.06 * R, L.Y), new Point(L.X + 0.01 * R, L.Y + 0.08 * R), true) }, false),
-                new PathFigure(new Point(Rt.X + 0.05 * R, Rt.Y - 0.10 * R), new PathSegment[] { new QuadraticBezierSegment(new Point(Rt.X + 0.06 * R, Rt.Y), new Point(Rt.X - 0.01 * R, Rt.Y + 0.08 * R), true) }, false),
+                new PathFigure(P(-0.60, 0.40), new PathSegment[]
+                {
+                    new QuadraticBezierSegment(P(-0.59, 0.50), P(-0.51, 0.53), true),
+                    new QuadraticBezierSegment(P(0, 0.76), P(0.51, 0.53), true),
+                    new QuadraticBezierSegment(P(0.59, 0.50), P(0.60, 0.40), true),
+                }, false),
             });
             smile.Freeze();
-            var groove = Mix(blue, Colors.Black, 0.58);
-            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Color.FromArgb(80, 255, 255, 255)), StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = new TranslateTransform(0, 5), IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.2 } });
-            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(groove), StrokeThickness = 8, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
+            var groove = Mix(blue, Colors.Black, 0.52);
+            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), StrokeThickness = 2.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = new TranslateTransform(0, 4), IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.2 } });
+            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(groove), StrokeThickness = 6, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
 
             // bolt as the nose
             DrawScrew(features, new Point(c.X, c.Y + 0.02 * R), 19, brass: false);

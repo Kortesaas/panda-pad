@@ -31,7 +31,7 @@ administrator rights, no drivers and no internet connection.
 | Routes | Local profiles: create, duplicate, rename, reset to template, import/export (`.pandaroute`), delete. First start opens the default "Yippie" route (holds type y-i-p-p-i-e, knob Volume down / Play-Pause / Volume up) |
 | Macros | Save step sequences and reuse them on any input |
 | Undo / redo | `Ctrl+Z` / `Ctrl+Y` |
-| Languages | English and German; key labels follow the German or US layout |
+| Languages | German (default) and English; key labels follow the German or US layout |
 | Themes | Dark (default), Light, follow Windows |
 
 Keyboard shortcuts: `1`–`6` holds, `7`/`8`/`9` knob left/press/right, `R` record,

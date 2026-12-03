@@ -561,8 +561,9 @@ namespace PandaPad.ViewModels
         public void OnRawInput(RawInputEvent e)
         {
             if (!Settings.ShowPressFeedback || !e.FromPandaPad) return;
-            var known = Settings.Device?.Snapshot;
-            if (known == null || Settings.Device!.PendingTransferUtc != null) return;
+            // Prefer what this computer last wrote; if that is unknown, assume the open route
+            // (only used for on-screen feedback, never for anything that changes the keyboard).
+            var known = Settings.Device is { PendingTransferUtc: null, Snapshot: { } snap } ? snap : _current;
             foreach (var input in PressMatcher.Match(known, e))
                 Slots.First(s => s.Id == input).FirePressed();
         }
