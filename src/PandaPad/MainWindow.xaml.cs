@@ -117,6 +117,7 @@ namespace PandaPad
                 case "routes": RouteButton_Click(this, new RoutedEventArgs()); break;
                 case "apply" when App.Simulate: _ = _vm.ApplyAsync(); break;
                 case "record": _vm.Editor.StartRecording(append: false); break;
+                case "spin": Keyboard.RotateKnobForQa(2); break;
             }
         }
 

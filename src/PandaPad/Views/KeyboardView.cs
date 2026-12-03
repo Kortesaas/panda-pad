@@ -295,6 +295,23 @@ namespace PandaPad.Views
         // knob ----------------------------------------------------------------
         private Path? _arcLeft, _arcRight;
         private Ellipse? _knobFace, _knobRing, _knobHover;
+        private RotateTransform? _knobRotate;
+        private double _knobAngle;
+
+        /// <summary>One detent of the encoder, in degrees.</summary>
+        private const double KnobDetent = 18;
+
+        /// <summary>Turn the knob hold by one detent (clockwise for "turn right").</summary>
+        internal void RotateKnobForQa(int notches) { for (int i = 0; i < Math.Abs(notches); i++) RotateKnob(notches > 0); }
+
+        private void RotateKnob(bool clockwise)
+        {
+            if (_knobRotate == null) return;
+            double from = _knobRotate.Angle;
+            _knobAngle += clockwise ? KnobDetent : -KnobDetent;
+            var anim = new DoubleAnimation(from, _knobAngle, TimeSpan.FromMilliseconds(170)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+            _knobRotate.BeginAnimation(RotateTransform.AngleProperty, anim);
+        }
 
         private void DrawKnob(bool dark)
         {
@@ -336,35 +353,31 @@ namespace PandaPad.Views
             });
             _stage.Children.Add(new Path { Data = holdGeo, Stroke = new SolidColorBrush(Color.FromArgb(80, 255, 255, 255)), StrokeThickness = 2, RenderTransform = new TranslateTransform(1.5, 2), Clip = holdGeo, IsHitTestVisible = false });
 
+            // Face features live on their own layer so they can turn with the physical knob.
+            _knobRotate = new RotateTransform(_knobAngle, c.X, c.Y);
+            var features = new Canvas { IsHitTestVisible = false, RenderTransform = _knobRotate };
+            _stage.Children.Add(features);
+
             // eyes
             foreach (double side in new[] { -1.0, 1.0 })
-                DrawRecess(_stage, new ArtEllipse(c.X + side * 0.40 * R, c.Y - 0.04 * R, 0.13 * R, 0.16 * R, side * -8), blue, deep: true);
+                DrawRecess(features, new ArtEllipse(c.X + side * 0.40 * R, c.Y - 0.04 * R, 0.13 * R, 0.16 * R, side * -8), blue, deep: true);
 
-            // smile: a shallow carved groove that tapers to points at both ends
+            // smile: a carved curve with small smirk marks crossing both corners
             Point L = new(c.X - 0.44 * R, c.Y + 0.30 * R), Rt = new(c.X + 0.44 * R, c.Y + 0.30 * R);
-            var groove = new PathGeometry(new[]
+            var smileFig = new PathFigure(L, new PathSegment[] { new QuadraticBezierSegment(new Point(c.X, c.Y + 0.64 * R), Rt, true) }, false);
+            var smile = new PathGeometry(new[]
             {
-                new PathFigure(L, new PathSegment[]
-                {
-                    new QuadraticBezierSegment(new Point(c.X, c.Y + 0.50 * R), Rt, true),
-                    new QuadraticBezierSegment(new Point(c.X, c.Y + 0.65 * R), L, true),
-                }, true),
+                smileFig,
+                new PathFigure(new Point(L.X - 0.05 * R, L.Y - 0.10 * R), new PathSegment[] { new QuadraticBezierSegment(new Point(L.X - 0.06 * R, L.Y), new Point(L.X + 0.01 * R, L.Y + 0.08 * R), true) }, false),
+                new PathFigure(new Point(Rt.X + 0.05 * R, Rt.Y - 0.10 * R), new PathSegment[] { new QuadraticBezierSegment(new Point(Rt.X + 0.06 * R, Rt.Y), new Point(Rt.X - 0.01 * R, Rt.Y + 0.08 * R), true) }, false),
             });
-            groove.Freeze();
-            var lowerLip = new PathGeometry(new[]
-            {
-                new PathFigure(L, new PathSegment[] { new QuadraticBezierSegment(new Point(c.X, c.Y + 0.65 * R), Rt, true) }, false),
-            });
-            lowerLip.Freeze();
-            _stage.Children.Add(new Path { Data = lowerLip, Stroke = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), StrokeThickness = 2.5, RenderTransform = new TranslateTransform(0, 2.5), IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.5 } });
-            _stage.Children.Add(new Path
-            {
-                Data = groove, IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.2 },
-                Fill = new LinearGradientBrush(Mix(blue, Colors.Black, 0.62), Mix(blue, Colors.Black, 0.35), 90),
-            });
+            smile.Freeze();
+            var groove = Mix(blue, Colors.Black, 0.58);
+            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Color.FromArgb(80, 255, 255, 255)), StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = new TranslateTransform(0, 5), IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.2 } });
+            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(groove), StrokeThickness = 8, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
 
             // bolt as the nose
-            DrawScrew(_stage, new Point(c.X, c.Y + 0.02 * R), 19, brass: false);
+            DrawScrew(features, new Point(c.X, c.Y + 0.02 * R), 19, brass: false);
 
             _knobFace.MouseEnter += (_, _) => Fade(_knobHover, 1, 120);
             _knobFace.MouseLeave += (_, _) => Fade(_knobHover, 0, 160);
@@ -530,6 +543,8 @@ namespace PandaPad.Views
         {
             if (id.IsKnob())
             {
+                if (id != InputId.KnobPress)
+                    RotateKnob(clockwise: id == InputId.KnobRight);
                 var target = id switch { InputId.KnobLeft => (UIElement?)_arcLeft, InputId.KnobRight => _arcRight, _ => _knobFace };
                 if (target == null) return;
                 var a = new DoubleAnimation(0.45, 1, TimeSpan.FromMilliseconds(physical ? 420 : 220));
@@ -579,7 +594,10 @@ namespace PandaPad.Views
             if (_parts.TryGetValue(id, out var p))
                 Ripple(p, ResColor("C.Ice"), strength);
             else if (id.IsKnob())
-                PressFx(id, physical: false);
+            {
+                var target = id switch { InputId.KnobLeft => (UIElement?)_arcLeft, InputId.KnobRight => _arcRight, _ => _knobFace };
+                target?.BeginAnimation(OpacityProperty, new DoubleAnimation(0.45, 1, TimeSpan.FromMilliseconds(260)));
+            }
         }
 
         private void SuccessSweep()
