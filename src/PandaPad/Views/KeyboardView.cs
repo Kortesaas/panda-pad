@@ -340,15 +340,28 @@ namespace PandaPad.Views
             foreach (double side in new[] { -1.0, 1.0 })
                 DrawRecess(_stage, new ArtEllipse(c.X + side * 0.40 * R, c.Y - 0.04 * R, 0.13 * R, 0.16 * R, side * -8), blue, deep: true);
 
-            // smile groove with a light lower edge
-            var smile = new PathGeometry(new[]
+            // smile: a shallow carved groove that tapers to points at both ends
+            Point L = new(c.X - 0.44 * R, c.Y + 0.30 * R), Rt = new(c.X + 0.44 * R, c.Y + 0.30 * R);
+            var groove = new PathGeometry(new[]
             {
-                new PathFigure(new Point(c.X - 0.46 * R, c.Y + 0.30 * R),
-                    new PathSegment[] { new QuadraticBezierSegment(new Point(c.X, c.Y + 0.66 * R), new Point(c.X + 0.46 * R, c.Y + 0.30 * R), true) }, false),
+                new PathFigure(L, new PathSegment[]
+                {
+                    new QuadraticBezierSegment(new Point(c.X, c.Y + 0.50 * R), Rt, true),
+                    new QuadraticBezierSegment(new Point(c.X, c.Y + 0.65 * R), L, true),
+                }, true),
             });
-            smile.Freeze();
-            _stage.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Color.FromArgb(110, 255, 255, 255)), StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = new TranslateTransform(0, 6), IsHitTestVisible = false });
-            _stage.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Mix(blue, Colors.Black, 0.62)), StrokeThickness = 10, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+            groove.Freeze();
+            var lowerLip = new PathGeometry(new[]
+            {
+                new PathFigure(L, new PathSegment[] { new QuadraticBezierSegment(new Point(c.X, c.Y + 0.65 * R), Rt, true) }, false),
+            });
+            lowerLip.Freeze();
+            _stage.Children.Add(new Path { Data = lowerLip, Stroke = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), StrokeThickness = 2.5, RenderTransform = new TranslateTransform(0, 2.5), IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.5 } });
+            _stage.Children.Add(new Path
+            {
+                Data = groove, IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.2 },
+                Fill = new LinearGradientBrush(Mix(blue, Colors.Black, 0.62), Mix(blue, Colors.Black, 0.35), 90),
+            });
 
             // bolt as the nose
             DrawScrew(_stage, new Point(c.X, c.Y + 0.02 * R), 19, brass: false);
