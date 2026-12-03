@@ -80,6 +80,7 @@ namespace PandaPad
             Closing += OnClosing;
             StateChanged += (_, _) => UpdateMaxIcon();
             PreviewKeyDown += OnPreviewKeyDown;
+            Activated += (_, _) => _vm.RefreshSystemLayout();
             Loc.Instance.LanguageChanged += (_, _) => UpdateDeviceVisuals();
         }
 

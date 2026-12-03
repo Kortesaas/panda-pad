@@ -142,6 +142,16 @@ namespace PandaPad.ViewModels
         public bool CanUndo => _undo.Count > 0;
         public bool CanRedo => _redo.Count > 0;
 
+        /// <summary>Re-read the Windows keyboard layout (it can change while PandaPad runs).</summary>
+        public void RefreshSystemLayout()
+        {
+            if (Settings.Layout != LayoutPreference.System) return;
+            var now = LayoutService.SystemLayout();
+            if (now == Layout) return;
+            Layout = now;
+            RefreshAll();
+        }
+
         public void SetLayout(LayoutPreference pref)
         {
             Settings.Layout = pref;

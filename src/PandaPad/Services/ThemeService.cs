@@ -84,13 +84,27 @@ namespace PandaPad.Services
         [DllImport("user32.dll")]
         private static extern IntPtr GetKeyboardLayout(uint thread);
 
-        /// <summary>The active Windows input layout, mapped to the two layouts PandaPad labels natively.</summary>
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool GetKeyboardLayoutName(System.Text.StringBuilder klid);
+
+        /// <summary>
+        /// The active Windows keyboard *layout* (not the input language: "English (US)" with a
+        /// German keyboard is common), mapped to the two layouts PandaPad labels natively.
+        /// </summary>
         public static KeyLayout SystemLayout()
         {
-            long hkl = GetKeyboardLayout(0).ToInt64();
-            int langId = (int)(hkl & 0xFFFF);
-            int primary = langId & 0x3FF;
-            return primary == 0x07 ? KeyLayout.German : KeyLayout.US; // LANG_GERMAN (DE, AT, CH, LU, LI)
+            int layoutLang = 0;
+            var sb = new System.Text.StringBuilder(9);
+            if (GetKeyboardLayoutName(sb) && int.TryParse(sb.ToString(), System.Globalization.NumberStyles.HexNumber, null, out int klid))
+                layoutLang = klid & 0xFFFF;
+            if (layoutLang == 0)
+            {
+                // Fallback: high word of the HKL is the layout (unless it is a custom layout handle 0xFxxx).
+                long hkl = GetKeyboardLayout(0).ToInt64();
+                int device = (int)((hkl >> 16) & 0xFFFF);
+                layoutLang = (device & 0xF000) == 0xF000 ? (int)(hkl & 0xFFFF) : device;
+            }
+            return (layoutLang & 0x3FF) == 0x07 ? KeyLayout.German : KeyLayout.US; // German-family layouts (DE, AT, CH)
         }
 
         public static KeyLayout Resolve(LayoutPreference pref) => pref switch
