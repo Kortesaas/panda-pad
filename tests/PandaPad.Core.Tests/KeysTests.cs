@@ -80,6 +80,24 @@ namespace PandaPad.Core.Tests
         }
 
         [Fact]
+        public void Yippie_default_reproduces_the_original_keyboard_setup_on_german_layout()
+        {
+            var p = StarterRoutes.All.First().Create(KeyLayout.German, UiLanguage.German);
+            Assert.Equal("Yippie", p.Name);
+            // Captured from the keyboard before testing: usages 1D 0C 13 13 0C 08, knob Vol- / Play-Pause / Vol+.
+            var usages = new[] { InputId.Key1, InputId.Key2, InputId.Key3, InputId.Key4, InputId.Key5, InputId.Key6 }
+                .Select(i => ((KeySequenceAction)p[i].Action).Steps.Single()).ToList();
+            Assert.All(usages, s => Assert.Equal(Modifiers.None, s.Modifiers));
+            Assert.Equal(new byte[] { 0x1D, 0x0C, 0x13, 0x13, 0x0C, 0x08 }, usages.Select(s => s.Usage).ToArray());
+            Assert.Equal(new MediaAction(0xEA), p[InputId.KnobLeft].Action);
+            Assert.Equal(new MediaAction(0xCD), p[InputId.KnobPress].Action);
+            Assert.Equal(new MediaAction(0xE9), p[InputId.KnobRight].Action);
+            // On a US layout the same route types y as well (usage 0x1C there).
+            var us = StarterRoutes.All.First().Create(KeyLayout.US, UiLanguage.English);
+            Assert.Equal(0x1C, ((KeySequenceAction)us[InputId.Key1].Action).Steps[0].Usage);
+        }
+
+        [Fact]
         public void Media_and_mouse_get_friendly_names()
         {
             Assert.Equal("Volume up", ActionText.Short(new MediaAction(0xE9), KeyLayout.US, UiLanguage.English));

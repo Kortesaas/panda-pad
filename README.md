@@ -28,7 +28,7 @@ administrator rights, no drivers and no internet connection.
 | Mouse | Left/right/middle/back/forward click, scroll, Ctrl + scroll (zoom), Shift + scroll |
 | Knob | Turn left, press and turn right are independent; presets for volume, tracks, scroll, zoom, undo/redo, brightness |
 | Lighting | Off, Reactive or Cycle (the modes the firmware offers) |
-| Routes | Local profiles: create, duplicate, rename, reset to template, import/export (`.pandaroute`), delete |
+| Routes | Local profiles: create, duplicate, rename, reset to template, import/export (`.pandaroute`), delete. First start opens the default "Yippie" route (holds type y-i-p-p-i-e, knob Volume down / Play-Pause / Volume up) |
 | Macros | Save step sequences and reuse them on any input |
 | Undo / redo | `Ctrl+Z` / `Ctrl+Y` |
 | Languages | English and German; key labels follow the German or US layout |

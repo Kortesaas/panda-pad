@@ -25,7 +25,7 @@ namespace PandaPad.Views
     /// </summary>
     public sealed class KeyboardView : Viewbox
     {
-        private const double StageW = 1500, StageH = 770, OffsetY = 66;
+        private const double StageW = 1580, StageH = 770, OffsetY = 66;
         private static readonly Point KnobC = new(KeyboardArt.KnobCenter.X, KeyboardArt.KnobCenter.Y + OffsetY);
 
         private readonly Canvas _stage = new() { Width = StageW, Height = StageH, ClipToBounds = false };

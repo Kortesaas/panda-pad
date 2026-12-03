@@ -91,7 +91,7 @@ namespace PandaPad.ViewModels
             if (routes.Count == 0)
             {
                 var lang = Loc.Instance.Language;
-                foreach (var id in new[] { "everyday", "productivity", "multimedia", "gaming" })
+                foreach (var id in new[] { "yippie", "everyday", "productivity", "multimedia", "gaming" })
                 {
                     var p = StarterRoutes.All.First(s => s.Id == id).Create(Layout, lang);
                     _store.Save(p);

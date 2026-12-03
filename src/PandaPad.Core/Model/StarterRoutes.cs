@@ -34,6 +34,7 @@ namespace PandaPad.Core.Model
 
         private static Binding Chord(Modifiers mods, byte usage, string label) => new(KeySequenceAction.Single(mods, usage), label);
         private static Binding Media(ushort usage, string? label = null) => new(new MediaAction(usage), label);
+        private static Binding Letter(KeyLayout layout, char c) => new(new KeySequenceAction(KeyCatalog.ChordFor(c, layout)!.Value));
         private static Binding Mouse(MouseAction action, string? label = null) => new(action, label);
 
         private static string T(UiLanguage l, string en, string de) => l == UiLanguage.German ? de : en;
@@ -45,6 +46,25 @@ namespace PandaPad.Core.Model
 
         public static readonly IReadOnlyList<StarterRoute> All = new[]
         {
+            // Default route: the keyboard's original setup. Each hold types one letter of "yippie"
+            // (layout-aware, so it types correctly on QWERTZ and QWERTY); the knob controls playback volume.
+            new StarterRoute("yippie", "Yippie", "Yippie",
+                "Holds type y-i-p-p-i-e, knob controls volume and play/pause.",
+                "Griffe tippen y-i-p-p-i-e, Drehknopf steuert Lautstärke und Wiedergabe.",
+                LightingMode.Reactive,
+                (k, l) => new Dictionary<InputId, Binding>
+                {
+                    [InputId.Key1] = Letter(k, 'y'),
+                    [InputId.Key2] = Letter(k, 'i'),
+                    [InputId.Key3] = Letter(k, 'p'),
+                    [InputId.Key4] = Letter(k, 'p'),
+                    [InputId.Key5] = Letter(k, 'i'),
+                    [InputId.Key6] = Letter(k, 'e'),
+                    [InputId.KnobLeft] = Media(0x00EA),
+                    [InputId.KnobPress] = Media(0x00CD),
+                    [InputId.KnobRight] = Media(0x00E9),
+                }),
+
             new StarterRoute("everyday", "Everyday", "Alltag",
                 "Copy, paste, undo, screenshots — volume on the knob.",
                 "Kopieren, Einfügen, Rückgängig, Screenshots — Lautstärke am Drehknopf.",
