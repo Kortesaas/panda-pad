@@ -14,7 +14,7 @@
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <Product>PandaPad</Product>
     <Company>PandaPad</Company>
-    <Authors>manuelfh</Authors>
+    <Authors>manuelth</Authors>
     <Copyright>© 2026 PandaPad. Includes MIT-licensed protocol knowledge from hid-macro-keypad (civilian7) and ch57x-keyboard-tool (Mikhail Trishchenkov).</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
