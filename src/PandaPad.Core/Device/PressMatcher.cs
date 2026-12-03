@@ -28,8 +28,8 @@ namespace PandaPad.Core.Device
                     if (usage == 0 || ScanCodes.IsModifierUsage(usage))
                         return new InputId[0];
                     // A sequence announces itself with its first chord's key.
-                    return Inputs.All.Where(i => onDevice[i].Action is KeySequenceAction seq && seq.Steps.Count > 0 &&
-                                                 (seq.Steps[0].Usage == usage)).ToList();
+                    return Inputs.All.Where(i => (onDevice[i].Action is KeySequenceAction seq && seq.Steps.Count > 0 && seq.Steps[0].Usage == usage) ||
+                                                 (onDevice[i].Action is LaunchAppAction && AppHotkeys.For(i).Usage == usage)).ToList();
                 }
                 case RawInputKind.Hid:
                 {

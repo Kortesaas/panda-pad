@@ -67,7 +67,7 @@ namespace PandaPad.Core.Tests
             Assert.Equal(14, packets.Count);
             Assert.Equal(new byte[] { 1, 2, 3, 4, 5, 6, 13, 14, 15 }, packets.Take(10).Select(p => p.Payload[0]).Distinct().ToArray());
             Assert.Equal("AA AA 00 00 00 00 00 00", packets[10].Hex);
-            Assert.Equal(new[] { "A1 01 00 00 00 00 00 00", "B0 18 01 00 00 00 00 00", "AA A1 00 00 00 00 00 00" }, Hex(packets.Skip(11)));
+            Assert.Equal(new[] { "A1 01 00 00 00 00 00 00", "B0 18 00 00 00 00 00 00", "AA A1 00 00 00 00 00 00" }, Hex(packets.Skip(11)));
             Assert.Equal(2, packets.Count(p => p.IsCommit));
         }
 
@@ -91,7 +91,7 @@ namespace PandaPad.Core.Tests
         {
             var packets = PacketBuilder.ForProfile(Profile.CreateBlank("t"), includeLighting: true, commit: false);
             Assert.DoesNotContain(packets, p => p.IsCommit);
-            Assert.Equal("B0 18 01 00 00 00 00 00", packets.Last().Hex);
+            Assert.Equal("B0 18 00 00 00 00 00 00", packets.Last().Hex);
         }
 
         [Fact]
@@ -128,6 +128,19 @@ namespace PandaPad.Core.Tests
             Assert.False(result.CommitSent);
             Assert.Equal(0, sim.CommitCount);
             Assert.Empty(sim.Committed);
+        }
+    
+        [Fact]
+        public void Open_app_sends_ctrl_alt_f13_plus_input_index()
+        {
+            // Key1 → Ctrl+Alt+F13 (0x68), KnobRight (9th input) → Ctrl+Alt+F21 (0x70)
+            Assert.Equal(new[] { "01 11 01 00 05 00 00 00", "01 11 01 01 05 68 00 00" },
+                Hex(PacketBuilder.ForInput(InputId.Key1, new LaunchAppAction(@"C:\Windows
+otepad.exe"))));
+            Assert.Equal("0F 11 01 01 05 70 00 00", PacketBuilder.ForInput(InputId.KnobRight, new LaunchAppAction("x")).Last().Hex);
+            Assert.Equal(0x7C, AppHotkeys.VirtualKey(InputId.Key1));
+            Assert.Equal(0x84, AppHotkeys.VirtualKey(InputId.KnobRight));
+            Assert.Equal(9, Inputs.All.Select(i => AppHotkeys.For(i).Usage).Distinct().Count());
         }
     }
 }

@@ -86,7 +86,20 @@ namespace PandaPad.Core.Validation
                     if (mouse.DeltaX == sbyte.MinValue || mouse.DeltaY == sbyte.MinValue || mouse.Wheel == sbyte.MinValue)
                         yield return new ValidationIssue(input, IssueSeverity.Error, "mouseRange");
                     break;
+
+                case LaunchAppAction app:
+                    if (string.IsNullOrWhiteSpace(app.Path))
+                        yield return new ValidationIssue(input, IssueSeverity.Error, "appEmpty");
+                    else if (!PathExists(app.Path))
+                        yield return new ValidationIssue(input, IssueSeverity.Warning, "appMissing");
+                    break;
             }
+        }
+
+        private static bool PathExists(string path)
+        {
+            try { return System.IO.File.Exists(path) || System.IO.Directory.Exists(path); }
+            catch { return false; }
         }
 
         public static bool CanWrite(IEnumerable<ValidationIssue> issues) => issues.All(i => i.Severity != IssueSeverity.Error);

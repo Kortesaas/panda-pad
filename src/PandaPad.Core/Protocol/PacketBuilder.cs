@@ -123,6 +123,10 @@ namespace PandaPad.Core.Protocol
                             $"{input}: mouse buttons 0x{(byte)mouse.Buttons:X2} dx {mouse.DeltaX} dy {mouse.DeltaY} wheel {mouse.Wheel} mods 0x{(byte)mouse.Modifiers:X2}"),
                     };
 
+                case LaunchAppAction:
+                    // The keyboard sends the reserved hotkey; a Start menu shortcut on the PC opens the app.
+                    return ForInput(input, new KeySequenceAction(AppHotkeys.For(input)));
+
                 default:
                     throw new NotSupportedException($"Unsupported action type {action.GetType().Name}.");
             }

@@ -39,5 +39,6 @@
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
+    <Reference Include="System.Windows.Forms" /> <!-- folder picker for "Open app"; part of .NET Framework -->
   </ItemGroup>
 </Project>

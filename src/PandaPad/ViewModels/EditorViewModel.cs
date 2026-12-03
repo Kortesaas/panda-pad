@@ -13,7 +13,7 @@ using PandaPad.Services;
 
 namespace PandaPad.ViewModels
 {
-    public enum EditorMode { Keys, Text, Media, Mouse, None }
+    public enum EditorMode { Keys, Text, Media, Mouse, App, None }
 
     public sealed class StepItem
     {
@@ -113,6 +113,7 @@ namespace PandaPad.ViewModels
         public bool IsTextMode { get => Mode == EditorMode.Text; set { if (value) Mode = EditorMode.Text; } }
         public bool IsMediaMode { get => Mode == EditorMode.Media; set { if (value) Mode = EditorMode.Media; } }
         public bool IsMouseMode { get => Mode == EditorMode.Mouse; set { if (value) Mode = EditorMode.Mouse; } }
+        public bool IsAppMode { get => Mode == EditorMode.App; set { if (value) Mode = EditorMode.App; } }
 
         private void RaiseModeFlags()
         {
@@ -120,6 +121,7 @@ namespace PandaPad.ViewModels
             Raise(nameof(IsTextMode));
             Raise(nameof(IsMediaMode));
             Raise(nameof(IsMouseMode));
+            Raise(nameof(IsAppMode));
         }
 
         private static EditorMode ModeFor(InputAction action, KeyLayout layout) => action switch
@@ -128,6 +130,7 @@ namespace PandaPad.ViewModels
             KeySequenceAction => EditorMode.Keys,
             MediaAction => EditorMode.Media,
             MouseAction => EditorMode.Mouse,
+            LaunchAppAction => EditorMode.App,
             _ => EditorMode.Keys,
         };
 
@@ -153,6 +156,7 @@ namespace PandaPad.ViewModels
                 RefreshText();
                 RefreshMedia();
                 RefreshMouse();
+                RefreshApp();
                 RefreshKeys();
                 RefreshMacros();
                 RefreshKnobPresets();
@@ -381,6 +385,22 @@ namespace PandaPad.ViewModels
         }
 
         public void PickMouse(MouseAction action) => ReplaceAction(action);
+
+        // ------------------------------------------------------------ open app
+        private void RefreshApp()
+        {
+            Raise(nameof(HasApp));
+            Raise(nameof(AppName));
+            Raise(nameof(AppPath));
+            Raise(nameof(AppHotkeyNote));
+        }
+
+        public bool HasApp => Binding.Action is LaunchAppAction;
+        public string AppName => Binding.Action is LaunchAppAction a ? a.DisplayName : "";
+        public string AppPath => Binding.Action is LaunchAppAction a ? a.Path : "";
+        public string AppHotkeyNote => Loc.F("Editor.AppHotkey", KeyCatalog.ChordLabel(AppHotkeys.For(Input), _main.Layout, _main.Language));
+
+        public void PickApp(string path) => ReplaceAction(new LaunchAppAction(path));
 
         // ------------------------------------------------------------ saved macros
         private void RefreshMacros()

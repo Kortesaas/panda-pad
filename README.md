@@ -26,9 +26,10 @@ administrator rights, no drivers and no internet connection.
 | Text | Up to 5 characters, converted for the German or US layout |
 | Media and system | Play/pause, tracks, volume, mute, brightness, calculator, browser keys… |
 | Mouse | Left/right/middle/back/forward click, scroll, Ctrl + scroll (zoom), Shift + scroll |
+| Open app | Any program, file or folder. Works without PandaPad running, on the PC that applied the route (see below) |
 | Knob | Turn left, press and turn right are independent; presets for volume, tracks, scroll, zoom, undo/redo, brightness |
-| Lighting | Off, Reactive or Cycle (the modes the firmware offers) |
-| Routes | Local profiles: create, duplicate, rename, reset to template, import/export (`.pandaroute`), delete. First start opens the default "Yippie" route (holds type y-i-p-p-i-e, knob Volume down / Play-Pause / Volume up) |
+| Lighting | Off (default), Reactive or Cycle (the modes the firmware offers) |
+| Routes | Local profiles: create, duplicate, rename, reset to template, import/export (`.pandaroute`), delete. First start opens the default "Yippie" route (holds type y-i-p-p-i-e, knob Volume down / Play-Pause / Volume up, lighting off) |
 | Macros | Save step sequences and reuse them on any input |
 | Undo / redo | `Ctrl+Z` / `Ctrl+Y` |
 | Languages | German (default) and English; key labels follow the German or US layout |
@@ -47,6 +48,11 @@ The feature set follows what was verified on the real hardware
   wrote and shows that. It never claims to know the keyboard's contents otherwise.
 * There are **no onboard layers**. Routes are stored on the PC, and the keyboard holds one at a time.
 * LED colours and per-key lighting are **not controllable**. The firmware picks colours.
+* The keyboard **cannot start programs itself.** For *Open app*, the input sends a reserved
+  chord (Ctrl + Alt + F13 for the yellow hold … F21 for knob right) and Apply creates a Start
+  menu shortcut with that Windows hotkey in `Start Menu\Programs\PandaPad Apps`. Windows opens
+  the program even when PandaPad is closed (Windows takes about 3 seconds), but only on the PC where the route was applied;
+  on another PC the input just sends the chord.
 * Writes take effect immediately but are only stored permanently by a final commit, so an
   interrupted transfer is undone by re-plugging the keyboard.
 

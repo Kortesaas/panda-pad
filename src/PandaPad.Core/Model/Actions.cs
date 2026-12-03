@@ -118,6 +118,56 @@ namespace PandaPad.Core.Model
         public override int GetHashCode() => ((int)Buttons << 24) ^ (DeltaX << 16) ^ (DeltaY << 8) ^ Wheel ^ ((int)Modifiers << 4);
     }
 
+    /// <summary>
+    /// Opens a program, file or folder on this PC. The keyboard cannot start programs, so
+    /// the input sends a reserved chord (<see cref="AppHotkeys"/>) and PandaPad creates a
+    /// Start menu shortcut with that Windows hotkey. Windows then opens the target without
+    /// PandaPad running, but only on the PC where the route was applied.
+    /// </summary>
+    public sealed class LaunchAppAction : InputAction
+    {
+        public string Path { get; }
+        public LaunchAppAction(string path) { Path = path ?? ""; }
+
+        /// <summary>File name without extension (or the folder name), for labels.</summary>
+        public string DisplayName
+        {
+            get
+            {
+                string trimmed = Path.TrimEnd('\\', '/');
+                int slash = trimmed.LastIndexOfAny(new[] { '\\', '/' });
+                string name = slash >= 0 ? trimmed.Substring(slash + 1) : trimmed;
+                int dot = name.LastIndexOf('.');
+                return dot > 0 ? name.Substring(0, dot) : name.Length > 0 ? name : trimmed;
+            }
+        }
+
+        public override string Kind => "app";
+        public override bool Equals(InputAction? other) => other is LaunchAppAction a && string.Equals(a.Path, Path, StringComparison.OrdinalIgnoreCase);
+        public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Path);
+    }
+
+    /// <summary>
+    /// The chord each input sends for <see cref="LaunchAppAction"/>: Ctrl + Alt + F13…F21,
+    /// one per input in <see cref="Inputs.All"/> order. F13–F24 exist on no ordinary keyboard,
+    /// so these chords do not collide with real shortcuts.
+    /// </summary>
+    public static class AppHotkeys
+    {
+        public const Modifiers HotkeyModifiers = Modifiers.LeftCtrl | Modifiers.LeftAlt;
+        public const byte FirstUsage = 0x68; // F13
+
+        public static KeyStroke For(InputId input)
+        {
+            int index = 0;
+            while (Inputs.All[index] != input) index++;
+            return new KeyStroke(HotkeyModifiers, (byte)(FirstUsage + index));
+        }
+
+        /// <summary>Windows virtual-key code of the hotkey's key (VK_F13 = 0x7C).</summary>
+        public static byte VirtualKey(InputId input) => (byte)(0x7C + (For(input).Usage - FirstUsage));
+    }
+
     /// <summary>Firmware limits, documented in docs/HARDWARE.md.</summary>
     public static class DeviceLimits
     {

@@ -107,6 +107,7 @@ namespace PandaPad.ViewModels
             Device.StatusChanged += (_, _) => RefreshDevice();
             Loc.Instance.LanguageChanged += (_, _) => RefreshAll();
             RefreshAll();
+            Editor.Load(); // open the tab that matches the initially selected input
         }
 
         private List<Profile> _allRoutes;
@@ -513,6 +514,9 @@ namespace PandaPad.ViewModels
                     PendingTransferUtc = null,
                 };
                 SaveSettings();
+                // Shortcuts follow the real keyboard; a simulated one must not touch the Start menu.
+                try { if (!App.Simulate) AppShortcuts.Sync(profile, InputTitle); }
+                catch (Exception ex) { Toast?.Invoke(this, Loc.F("Toast.ShortcutsFailed", ex.Message)); }
                 RefreshAll();
                 ApplySucceeded?.Invoke(this, EventArgs.Empty);
                 return true;
@@ -652,6 +656,7 @@ namespace PandaPad.ViewModels
             KeySequenceAction => "I.Text",
             MediaAction => "I.Music",
             MouseAction => "I.Mouse",
+            LaunchAppAction => "I.Folder",
             _ => "I.None",
         };
     }

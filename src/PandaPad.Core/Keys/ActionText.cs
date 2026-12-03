@@ -27,6 +27,8 @@ namespace PandaPad.Core.Keys
                     return ActionCatalog.FindMedia(media.Usage)?.Name(lang) ?? (de ? $"Medien 0x{media.Usage:X3}" : $"Media 0x{media.Usage:X3}");
                 case MouseAction mouse:
                     return ActionCatalog.FindMouse(mouse)?.Name(lang) ?? DescribeMouse(mouse, lang);
+                case LaunchAppAction app:
+                    return app.DisplayName;
                 default:
                     return "?";
             }
@@ -43,6 +45,7 @@ namespace PandaPad.Core.Keys
                 KeySequenceAction => de ? "Tastenfolge" : "Sequence",
                 MediaAction => de ? "Medien & System" : "Media & system",
                 MouseAction => de ? "Maus" : "Mouse",
+                LaunchAppAction => de ? "Programm öffnen" : "Open app",
                 _ => "",
             };
         }

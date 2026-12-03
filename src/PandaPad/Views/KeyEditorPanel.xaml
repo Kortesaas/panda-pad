@@ -92,11 +92,12 @@
                 <!-- action type -->
                 <TextBlock Text="{l:T Editor.ActionType}" Style="{StaticResource SectionLabel}" />
                 <Border Style="{StaticResource SegmentHost}">
-                    <UniformGrid Columns="4">
+                    <UniformGrid Columns="5">
                         <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsKeysMode, Mode=TwoWay}" Content="{l:T Mode.Keys}" />
                         <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsTextMode, Mode=TwoWay}" Content="{l:T Mode.Text}" />
                         <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsMediaMode, Mode=TwoWay}" Content="{l:T Mode.Media}" />
                         <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsMouseMode, Mode=TwoWay}" Content="{l:T Mode.Mouse}" />
+                        <RadioButton Style="{StaticResource ModeSegment}" GroupName="Mode" IsChecked="{Binding Editor.IsAppMode, Mode=TwoWay}" Content="{l:T Mode.App}" />
                     </UniformGrid>
                 </Border>
 
@@ -248,6 +249,28 @@
                 <StackPanel Margin="0,20,0,0" Visibility="{Binding Editor.IsMouseMode, Converter={StaticResource Vis}}">
                     <ListBox x:Name="MouseList" Style="{StaticResource PickList}" ItemsSource="{Binding Editor.MouseItems}" ItemTemplate="{StaticResource PickRowGrouped}"
                              SelectionChanged="MouseList_SelectionChanged" />
+                </StackPanel>
+
+                <!-- ===================== open app -->
+                <StackPanel Margin="0,20,0,0" Visibility="{Binding Editor.IsAppMode, Converter={StaticResource Vis}}">
+                    <Border Background="{DynamicResource B.Input}" CornerRadius="12" Padding="16,14" Visibility="{Binding Editor.HasApp, Converter={StaticResource Vis}}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Editor.AppName}" FontFamily="{StaticResource F.Display}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Editor.AppPath}" Style="{StaticResource Text.Caption}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Editor.AppPath}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{l:T Editor.NoApp}" Style="{StaticResource Text.Body}" FontStyle="Italic" Foreground="{DynamicResource B.TextMuted}"
+                               Visibility="{Binding Editor.HasApp, Converter={StaticResource VisNot}}" Margin="0,0,0,10" />
+                    <WrapPanel>
+                        <Button Style="{StaticResource Btn.Primary}" MinHeight="36" Padding="14,0" Click="ChooseApp_Click" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource I.Folder}" Style="{StaticResource Icon}" Width="14" Height="14" />
+                                <TextBlock Text="{l:T Editor.ChooseApp}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button MinHeight="36" Padding="14,0" Click="ChooseFolder_Click" Content="{l:T Editor.ChooseFolder}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Editor.AppHotkeyNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,12,0,0" />
                 </StackPanel>
 
                 <!-- ===================== label -->

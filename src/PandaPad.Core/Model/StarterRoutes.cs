@@ -51,7 +51,7 @@ namespace PandaPad.Core.Model
             new StarterRoute("yippie", "Yippie", "Yippie",
                 "Holds type y-i-p-p-i-e, knob controls volume and play/pause.",
                 "Griffe tippen y-i-p-p-i-e, Drehknopf steuert Lautstärke und Wiedergabe.",
-                LightingMode.Reactive,
+                LightingMode.Off,
                 (k, l) => new Dictionary<InputId, Binding>
                 {
                     [InputId.Key1] = Letter(k, 'y'),

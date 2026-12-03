@@ -45,7 +45,7 @@ namespace PandaPad.Core.Model
         public DateTime ModifiedUtc { get; }
 
         public Profile(Guid id, string name, IReadOnlyDictionary<InputId, Binding>? bindings = null,
-            LightingMode lighting = LightingMode.Reactive, DateTime? createdUtc = null, DateTime? modifiedUtc = null)
+            LightingMode lighting = LightingMode.Off, DateTime? createdUtc = null, DateTime? modifiedUtc = null)
         {
             Id = id;
             Name = string.IsNullOrWhiteSpace(name) ? "Route" : name.Trim();

@@ -89,6 +89,30 @@ namespace PandaPad.Views
             MouseList.SelectedItem = null;
         }
 
+        private void ChooseApp_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = Loc.T("Editor.ChooseApp"),
+                Filter = Loc.T("File.AppFilter") + "|*.exe;*.lnk;*.bat;*.cmd|" + Loc.T("File.AllFiles") + "|*.*",
+                DereferenceLinks = true, // a picked Start menu shortcut resolves to its program
+                InitialDirectory = System.Environment.GetFolderPath(System.Environment.SpecialFolder.ProgramFiles),
+            };
+            if (Ed.HasApp && System.IO.File.Exists(Ed.AppPath))
+                dlg.InitialDirectory = System.IO.Path.GetDirectoryName(Ed.AppPath);
+            if (dlg.ShowDialog(Window.GetWindow(this)) == true)
+                Ed.PickApp(dlg.FileName);
+        }
+
+        private void ChooseFolder_Click(object sender, RoutedEventArgs e)
+        {
+            using var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = Loc.T("Editor.ChooseFolder"), ShowNewFolderButton = false };
+            if (Ed.HasApp && System.IO.Directory.Exists(Ed.AppPath))
+                dlg.SelectedPath = Ed.AppPath;
+            if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                Ed.PickApp(dlg.SelectedPath);
+        }
+
         private void LabelBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter && sender is TextBox tb)

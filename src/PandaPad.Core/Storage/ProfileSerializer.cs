@@ -59,6 +59,7 @@ namespace PandaPad.Core.Storage
                 ["type"] = "mouse", ["buttons"] = (int)m.Buttons, ["dx"] = (int)m.DeltaX, ["dy"] = (int)m.DeltaY,
                 ["wheel"] = (int)m.Wheel, ["modifiers"] = (int)m.Modifiers,
             },
+            LaunchAppAction a => new Dictionary<string, object?> { ["type"] = "app", ["path"] = a.Path },
             _ => throw new NotSupportedException(action.GetType().Name),
         };
 
@@ -125,6 +126,8 @@ namespace PandaPad.Core.Storage
                         (sbyte)o.GetInt("dy", 0, -127, 127),
                         (sbyte)o.GetInt("wheel", 0, -127, 127),
                         (Modifiers)o.GetInt("modifiers", 0, 0, 255));
+                case "app":
+                    return new LaunchAppAction(o.GetString("path") ?? "");
                 default:
                     throw new FormatException($"Unknown action type '{type}'.");
             }
@@ -134,7 +137,8 @@ namespace PandaPad.Core.Storage
         {
             "off" => LightingMode.Off,
             "cycle" => LightingMode.Cycle,
-            _ => LightingMode.Reactive,
+            "reactive" => LightingMode.Reactive,
+            _ => LightingMode.Off,
         };
 
         private static DateTime? ParseDate(string? s) =>

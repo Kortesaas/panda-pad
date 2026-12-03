@@ -79,6 +79,16 @@ types `z` on their PC. Labels and the "Text" action convert through explicit Ger
 and US tables (AltGr = Right Alt). Starter routes are generated per layout, so
 "Undo" is `Ctrl` + the key labelled Z.
 
+## Open app
+
+The firmware only sends HID reports, so launching is done by Windows itself: `LaunchAppAction`
+is written to the keyboard as the chord from `AppHotkeys.For(input)` (Ctrl + Alt + F13…F21, one
+per input), and after a successful Apply `Services/AppShortcuts` rewrites every `.lnk` in
+`Start Menu\Programs\PandaPad Apps` so there is one shortcut per *Open app* input, carrying
+that hotkey (`IShellLink::SetHotkey`). Explorer registers Start menu shortcut hotkeys, so no
+PandaPad process has to run. Verified on Windows 11 with synthetic input: the shortcut opens
+its target, and the hotkey stops working once the shortcut is removed. Skipped with `--simulate`.
+
 ## Physical press feedback
 
 While PandaPad is focused, it registers for Raw Input (foreground only). Events from

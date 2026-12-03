@@ -22,6 +22,8 @@ namespace PandaPad.Core.Tests
             .With(InputId.Key3, new Binding(new MediaAction(0x192)))
             .With(InputId.KnobLeft, new Binding(MouseAction.Scroll(-1, Modifiers.LeftCtrl)))
             .With(InputId.KnobPress, new Binding(new MouseAction(MouseButtons.Left, -5, 7)))
+            .With(InputId.Key6, new Binding(new LaunchAppAction(@"C:\Windows\System32
+otepad.exe")))
             .WithLighting(LightingMode.Cycle);
 
         [Fact]
@@ -128,12 +130,17 @@ namespace PandaPad.Core.Tests
                 .With(InputId.Key1, new Binding(tooLong))
                 .With(InputId.Key2, new Binding(new KeySequenceAction(new KeyStroke(Modifiers.None, 0))))
                 .With(InputId.Key3, new Binding(new MediaAction(0)))
-                .With(InputId.Key4, new Binding(new MouseAction(MouseButtons.None)));
+                .With(InputId.Key4, new Binding(new MouseAction(MouseButtons.None)))
+                .With(InputId.Key5, new Binding(new LaunchAppAction("")))
+                .With(InputId.Key6, new Binding(new LaunchAppAction(@"C:\does
+ot\exist.exe")));
             var issues = ProfileValidator.Validate(p);
             Assert.Contains(issues, i => i.Input == InputId.Key1 && i.Code == "sequenceTooLong");
             Assert.Contains(issues, i => i.Input == InputId.Key2 && i.Code == "stepEmpty");
             Assert.Contains(issues, i => i.Input == InputId.Key3 && i.Code == "mediaInvalid");
             Assert.Contains(issues, i => i.Input == InputId.Key4 && i.Code == "mouseEmpty");
+            Assert.Contains(issues, i => i.Input == InputId.Key5 && i.Code == "appEmpty" && i.Severity == IssueSeverity.Error);
+            Assert.Contains(issues, i => i.Input == InputId.Key6 && i.Code == "appMissing" && i.Severity == IssueSeverity.Warning);
             Assert.False(ProfileValidator.CanWrite(issues));
             Assert.True(ProfileValidator.CanWrite(ProfileValidator.Validate(Sample())));
         }
