@@ -360,25 +360,26 @@ namespace PandaPad.Views
 
             // eyes
             foreach (double side in new[] { -1.0, 1.0 })
-                DrawRecess(features, new ArtEllipse(c.X + side * 0.56 * R, c.Y - 0.02 * R, 0.12 * R, 0.15 * R, side * -6), blue, deep: true);
+                DrawRecess(features, new ArtEllipse(c.X + side * 0.52 * R, c.Y - 0.11 * R, 0.17 * R, 0.13 * R, side * 18), blue, deep: true);
 
-            // smile: wide, shallow and low, ends hooking gently upward (as on the real hold)
+            // smile: one clean arc below the bolt with a small upturn at both ends
             Point P(double x, double y) => new(c.X + x * R, c.Y + y * R);
             var smile = new PathGeometry(new[]
             {
-                new PathFigure(P(-0.60, 0.40), new PathSegment[]
+                new PathFigure(P(-0.57, 0.35), new PathSegment[]
                 {
-                    new QuadraticBezierSegment(P(-0.59, 0.50), P(-0.51, 0.53), true),
-                    new QuadraticBezierSegment(P(0, 0.76), P(0.51, 0.53), true),
-                    new QuadraticBezierSegment(P(0.59, 0.50), P(0.60, 0.40), true),
+                    new QuadraticBezierSegment(P(-0.55, 0.41), P(-0.49, 0.42), true),
+                    new QuadraticBezierSegment(P(0, 0.78), P(0.49, 0.42), true),
+                    new QuadraticBezierSegment(P(0.55, 0.41), P(0.57, 0.35), true),
                 }, false),
             });
             smile.Freeze();
             var groove = Mix(blue, Colors.Black, 0.52);
             features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), StrokeThickness = 2.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = new TranslateTransform(0, 4), IsHitTestVisible = false, Effect = new BlurEffect { Radius = 1.2 } });
-            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(groove), StrokeThickness = 6, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
+            features.Children.Add(new Path { Data = smile, Stroke = new SolidColorBrush(groove), StrokeThickness = 7.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
 
-            // bolt as the nose
+            // bolt as the nose, seated in a recessed ring
+            DrawRecess(features, new ArtEllipse(c.X, c.Y + 0.02 * R, 0.21 * R, 0.21 * R, 0), blue, deep: false);
             DrawScrew(features, new Point(c.X, c.Y + 0.02 * R), 19, brass: false);
 
             _knobFace.MouseEnter += (_, _) => Fade(_knobHover, 1, 120);
